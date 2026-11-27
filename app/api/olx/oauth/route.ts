@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { OlxApiClient } from "@/lib/olx/client";
 import { prisma } from "@/lib/prisma";
+import { getAuthRole } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +85,14 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (role === "restricted") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
     const { action = "exchange", code, clientId, clientSecret, redirectUri, accountName } = body;

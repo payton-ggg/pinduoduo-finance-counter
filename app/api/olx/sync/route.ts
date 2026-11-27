@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { syncAccount, syncAllAccounts } from "@/lib/olx/sync";
+import { getAuthRole } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await req.json().catch(() => ({}));
     const { accountId } = body;

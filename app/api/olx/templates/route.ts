@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getAuthRole } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,11 @@ const DEFAULT_TEMPLATES = [
 ];
 
 export async function GET() {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     let templates = await prisma.cannedResponse.findMany({
       orderBy: [{ order: "asc" }, { createdAt: "asc" }],
@@ -65,6 +71,11 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
     const { title, text, category = "Общие", shortcut, order = 0 } = body;

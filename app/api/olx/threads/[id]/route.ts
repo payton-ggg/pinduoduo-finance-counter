@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getAuthRole } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,11 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
     const { id } = resolvedParams;
@@ -42,6 +48,11 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
     const { id } = resolvedParams;
@@ -87,6 +98,11 @@ export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
     const { id } = resolvedParams;

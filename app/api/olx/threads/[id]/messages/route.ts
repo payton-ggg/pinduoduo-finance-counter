@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { OlxApiClient } from "@/lib/olx/client";
 import { ensureValidToken } from "@/lib/olx/sync";
+import { getAuthRole } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,11 @@ export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
     const { id } = resolvedParams;
@@ -29,6 +35,11 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
     const { id } = resolvedParams;
