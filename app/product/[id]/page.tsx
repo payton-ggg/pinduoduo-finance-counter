@@ -26,7 +26,7 @@ async function ProductDataWrapper({ id, role }: { id: string, role: string }) {
     notFound();
   }
 
-  if (role === "restricted" && !product.folder.allowedForSecondPassword) {
+  if (role === "restricted" && !product.folder?.allowedForSecondPassword) {
     notFound();
   }
 
