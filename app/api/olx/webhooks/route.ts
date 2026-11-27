@@ -13,9 +13,30 @@ export async function POST(req: Request) {
     if (event === "message.created" && data) {
       const { thread_id, id, text, user_id, created_at, attachments } = data;
 
-      const thread = await prisma.olxThread.findFirst({
-        where: { olxThreadId: String(thread_id) },
-      });
+      const targetUserId = payload.user_id || payload.account_id || data.receiver_id;
+      let thread = null;
+
+      if (targetUserId) {
+        const account = await prisma.olxAccount.findFirst({
+          where: { olxUserId: String(targetUserId) },
+        });
+        if (account) {
+          thread = await prisma.olxThread.findFirst({
+            where: {
+              accountId: account.id,
+              olxThreadId: String(thread_id),
+            },
+            include: { account: true },
+          });
+        }
+      }
+
+      if (!thread) {
+        thread = await prisma.olxThread.findFirst({
+          where: { olxThreadId: String(thread_id) },
+          include: { account: true },
+        });
+      }
 
       if (thread) {
         const msgId = String(id || Date.now());
@@ -24,16 +45,22 @@ export async function POST(req: Request) {
         });
 
         if (!existing) {
+          const isFromMe = Boolean(
+            thread.account?.olxUserId &&
+            user_id &&
+            String(user_id) === String(thread.account.olxUserId)
+          );
+
           await prisma.olxMessage.create({
             data: {
               threadId: thread.id,
               olxMessageId: msgId,
               senderId: user_id ? String(user_id) : null,
-              isFromMe: false,
+              isFromMe,
               text: text || "",
               attachments: attachments || [],
               sentAt: created_at ? new Date(created_at) : new Date(),
-              isRead: false,
+              isRead: isFromMe,
             },
           });
 
@@ -42,7 +69,7 @@ export async function POST(req: Request) {
             data: {
               lastMessageText: text || "",
               lastMessageAt: created_at ? new Date(created_at) : new Date(),
-              unreadCount: { increment: 1 },
+              unreadCount: isFromMe ? undefined : { increment: 1 },
             },
           });
         }
