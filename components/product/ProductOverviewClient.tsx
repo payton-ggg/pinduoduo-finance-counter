@@ -161,7 +161,7 @@ export function ProductOverviewClient({
       ? markupValues.reduce((a, b) => a + b, 0) / markupValues.length
       : null;
 
-  // Total incomes
+  // Total incomes and expenses
   const totalIncomes = Array.isArray(product?.incomes)
     ? product.incomes.reduce(
         (s: number, inc: any) => s + (Number(inc.amount) || 0),
@@ -169,7 +169,14 @@ export function ProductOverviewClient({
       )
     : 0;
 
-  const netProfit = margin + totalIncomes;
+  const totalExpenses = Array.isArray(product?.expenses)
+    ? product.expenses.reduce(
+        (s: number, exp: any) => s + (Number(exp.amount) || 0),
+        0,
+      )
+    : 0;
+
+  const netProfit = margin + totalIncomes - totalExpenses;
 
   return (
     <div className="min-h-screen bg-background">
@@ -467,7 +474,14 @@ export function ProductOverviewClient({
                 icon={<ArrowUpRight className="h-4 w-4 text-emerald-500" />}
               />
             )}
-            {totalIncomes > 0 && (
+            {totalExpenses > 0 && (
+              <DetailCard
+                label="Доп. расходы"
+                value={`-${totalExpenses.toFixed(2)} ₴`}
+                icon={<ArrowDownRight className="h-4 w-4 text-rose-500" />}
+              />
+            )}
+            {(totalIncomes > 0 || totalExpenses > 0) && (
               <DetailCard
                 label="Чистая прибыль (факт.)"
                 value={`${netProfit >= 0 ? "+" : ""}${netProfit.toFixed(2)} ₴`}
