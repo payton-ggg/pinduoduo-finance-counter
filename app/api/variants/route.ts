@@ -1,8 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getAuthRole } from "@/lib/auth";
 
 export async function POST(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const data = await req.json();
+
+  if (role === "restricted") {
+    const product = await prisma.product.findUnique({
+      where: { id: data.productId },
+      include: { folder: true },
+    });
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+    if (!product.folder?.allowedForSecondPassword) {
+      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+    }
+  }
+
   const variant = await prisma.variant.create({
     data: {
       productId: data.productId,
@@ -27,8 +47,27 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const data = await req.json();
   const { id, ...rest } = data;
+
+  if (role === "restricted") {
+    const existing = await prisma.variant.findUnique({
+      where: { id },
+      include: { product: { include: { folder: true } } },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Variant not found" }, { status: 404 });
+    }
+    if (!existing.product.folder?.allowedForSecondPassword) {
+      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+    }
+  }
+
   const variant = await prisma.variant.update({
     where: { id },
     data: {
@@ -53,7 +92,26 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await req.json();
+
+  if (role === "restricted") {
+    const existing = await prisma.variant.findUnique({
+      where: { id },
+      include: { product: { include: { folder: true } } },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Variant not found" }, { status: 404 });
+    }
+    if (!existing.product.folder?.allowedForSecondPassword) {
+      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+    }
+  }
+
   await prisma.variant.delete({ where: { id } });
   return NextResponse.json({ message: "Variant deleted" });
 }

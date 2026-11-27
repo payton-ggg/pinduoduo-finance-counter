@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
+import { getAuthRole } from "@/lib/auth";
 
 const IO_API_KEY = process.env.IO_NET || "";
 const BASE_URL = "https://api.intelligence.io.solutions/api/v1";
 
 export async function POST(req: Request) {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { text } = await req.json();
     if (!text) {
