@@ -39,7 +39,6 @@ export function ChunkErrorListener() {
       window.removeEventListener("error", handleError);
       window.removeEventListener("unhandledrejection", handleUnhandledRejection);
     };
-  }, []);
-
+  }, []); 
   return null;
 }
