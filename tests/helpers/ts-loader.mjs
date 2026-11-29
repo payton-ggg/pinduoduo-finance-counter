@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { registerHooks, stripTypeScriptTypes } from "node:module";
+import { createRequire, registerHooks } from "node:module";
 import { pathToFileURL, fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
 
 const PROJECT_ROOT = process.cwd();
 const VIRTUAL_PREFIX = "mock-virtual://";
@@ -181,11 +184,19 @@ export function ensureTsLoader() {
       if (url.startsWith("file://") && (url.endsWith(".ts") || url.endsWith(".tsx"))) {
         const filePath = fileURLToPath(url);
         const source = fs.readFileSync(filePath, "utf8");
-        const stripped = stripTypeScriptTypes(source, { mode: "strip" });
+        const { outputText } = ts.transpileModule(source, {
+          fileName: filePath,
+          compilerOptions: {
+            module: ts.ModuleKind.ESNext,
+            target: ts.ScriptTarget.ES2022,
+            jsx: ts.JsxEmit.ReactJSX,
+            esModuleInterop: true,
+          },
+        });
         return {
           shortCircuit: true,
           format: "module",
-          source: stripped,
+          source: outputText,
         };
       }
 
