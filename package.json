@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test tests/*.test.mjs",
+    "test:no-keys": "node --test tests/tariffs.test.mjs tests/sorting.test.mjs tests/rates.test.mjs tests/financial-calc.test.mjs tests/folder-safe-nav.test.mjs tests/webhook-multitenancy.test.mjs",
+    "test:api-keys": "node --test tests/olx-client.test.mjs tests/olx-sync.test.mjs tests/olx-auth.test.mjs tests/apis-auth.test.mjs tests/upload-error.test.mjs tests/auth.test.mjs tests/api-routes.test.mjs",
     "postinstall": "prisma generate",
     "update-shipping": "node scripts/update-shipping-rates.js"
   },
