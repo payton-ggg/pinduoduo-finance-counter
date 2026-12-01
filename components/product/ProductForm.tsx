@@ -94,38 +94,6 @@ export default function ProductForm({
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   useEffect(() => {
-    if (id || typeof window === "undefined") return;
-    const raw = sessionStorage.getItem("pdd_screenshot_prefill");
-    if (!raw) return;
-    sessionStorage.removeItem("pdd_screenshot_prefill");
-    try {
-      const { imageUrl, parsed } = JSON.parse(raw);
-      if (imageUrl) {
-        setValue("images.0.url", imageUrl, { shouldDirty: true });
-      }
-      if (parsed) {
-        if (parsed.name) setValue("name", parsed.name, { shouldDirty: true });
-        if (parsed.priceCNY)
-          setValue("variants.0.priceCNY", Number(parsed.priceCNY), {
-            shouldDirty: true,
-          });
-        if (parsed.pddSearchQuery)
-          setValue("variants.0.pddSearchQuery", parsed.pddSearchQuery, {
-            shouldDirty: true,
-          });
-        if (parsed.sellsCount)
-          setValue("variants.0.sellsCount", Number(parsed.sellsCount), {
-            shouldDirty: true,
-          });
-        setAiSuccessMessage(
-          parsed.warning ||
-            "Скриншот успешно распознан! Фото добавлено в галерею, параметры занесены.",
-        );
-      }
-    } catch {}
-  }, [id, setValue]);
-
-  useEffect(() => {
     fetch("/api/folders")
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch folders");
@@ -196,6 +164,38 @@ export default function ProductForm({
     watch,
     reset,
   } = useForm<FormValues>({ defaultValues });
+
+  useEffect(() => {
+    if (id || typeof window === "undefined") return;
+    const raw = sessionStorage.getItem("pdd_screenshot_prefill");
+    if (!raw) return;
+    sessionStorage.removeItem("pdd_screenshot_prefill");
+    try {
+      const { imageUrl, parsed } = JSON.parse(raw);
+      if (imageUrl) {
+        setValue("images.0.url", imageUrl, { shouldDirty: true });
+      }
+      if (parsed) {
+        if (parsed.name) setValue("name", parsed.name, { shouldDirty: true });
+        if (parsed.priceCNY)
+          setValue("variants.0.priceCNY", Number(parsed.priceCNY), {
+            shouldDirty: true,
+          });
+        if (parsed.pddSearchQuery)
+          setValue("variants.0.pddSearchQuery", parsed.pddSearchQuery, {
+            shouldDirty: true,
+          });
+        if (parsed.sellsCount)
+          setValue("variants.0.sellsCount", Number(parsed.sellsCount), {
+            shouldDirty: true,
+          });
+        setAiSuccessMessage(
+          parsed.warning ||
+            "Скриншот успешно распознан! Фото добавлено в галерею, параметры занесены.",
+        );
+      }
+    } catch {}
+  }, [id, setValue]);
 
   useEffect(() => {
     if (onDirtyChange) {
