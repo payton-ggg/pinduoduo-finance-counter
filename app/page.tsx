@@ -26,6 +26,7 @@ async function DashboardDataWrapper({
       <DashboardClient
         initialProducts={[]}
         globalRate={rate}
+        globalUsdRate={rates.usd}
         initialFolderId={initialFolderId}
         initialActiveTab={initialActiveTab}
       />
@@ -154,6 +155,7 @@ async function DashboardDataWrapper({
     <DashboardClient
       initialProducts={mapped}
       globalRate={rate}
+      globalUsdRate={rates.usd}
       initialFolderId={initialFolderId}
       initialActiveTab={initialActiveTab}
     />
@@ -171,14 +173,12 @@ export default async function Dashboard({
 
   return (
     <AuthGate>
-      <div className="container mx-auto">
-        <Suspense fallback={<Loading />}>
-          <DashboardDataWrapper
-            initialFolderId={initialFolderId}
-            initialActiveTab={initialActiveTab}
-          />
-        </Suspense>
-      </div>
+      <Suspense fallback={<Loading />}>
+        <DashboardDataWrapper
+          initialFolderId={initialFolderId}
+          initialActiveTab={initialActiveTab}
+        />
+      </Suspense>
     </AuthGate>
   );
 }
