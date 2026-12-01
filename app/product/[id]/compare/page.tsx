@@ -14,6 +14,7 @@ import {
 
 import { Suspense } from "react";
 import Loading from "@/app/loading";
+import { AppShell } from "@/components/layout/AppShell";
 
 async function CompareDataWrapper({
   productId,
@@ -145,7 +146,8 @@ async function CompareDataWrapper({
       : null;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-20">
+    <AppShell activeSection="products">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20">
       {/* Clean Header */}
       <div className="flex flex-col gap-4 mt-4">
         <Link
@@ -447,6 +449,7 @@ async function CompareDataWrapper({
         </div>
       </div>
     </div>
+    </AppShell>
   );
 }
 

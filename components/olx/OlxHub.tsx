@@ -192,7 +192,7 @@ export function OlxHub({ globalRate = 5.8 }: OlxHubProps) {
   const selectedThread = threads.find((t) => t.id === selectedThreadId) || null;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-2rem)] max-h-[100vh] py-2">
+    <div className="flex flex-col h-full p-3 sm:p-4 overflow-hidden">
       {/* Главная шапка страницы */}
       <div className="flex items-center justify-between gap-4 p-4 glass-card rounded-2xl mb-3 border border-border/40">
         <div className="flex items-center gap-3">

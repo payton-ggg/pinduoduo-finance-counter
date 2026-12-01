@@ -48,35 +48,22 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
-      {/* Animated background blobs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-primary/10 blur-3xl animate-pulse" />
-        <div
-          className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-primary/10 blur-3xl animate-pulse"
-          style={{ animationDelay: "1.5s" }}
-        />
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-accent/10 blur-3xl animate-pulse"
-          style={{ animationDelay: "0.75s" }}
-        />
-      </div>
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-app)]">
       <div
         className={`relative w-full max-w-md mx-4 ${shaking ? "login-shake" : ""}`}
       >
         {/* Card */}
-        <div className="glass-card p-8 sm:p-10 space-y-8">
+        <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface)] p-8 sm:p-10 space-y-8 shadow-2xl">
           {/* Header */}
           <div className="text-center space-y-3">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 shadow-lg shadow-primary/10">
-              <ShieldCheck className="w-8 h-8 text-primary" />
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-[12px] bg-[var(--primary)]/15 border border-[var(--primary)]/30">
+              <ShieldCheck className="w-7 h-7 text-[var(--primary)]" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-foreground tracking-tight">
-                📦 China <span className="text-primary">Manager</span>
+              <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+                China <span className="text-[var(--primary)]">Manager</span>
               </h1>
-              <p className="text-sm text-muted-foreground font-medium mt-1">
+              <p className="text-sm text-[var(--muted-fg)] mt-1">
                 Введите пароль для доступа
               </p>
             </div>

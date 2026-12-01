@@ -4,6 +4,7 @@ import { getAuthRole } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Loading from "@/app/loading";
+import { AppShell } from "@/components/layout/AppShell";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,9 +12,14 @@ export const revalidate = 0;
 async function CreateProductWrapper({ folderId }: { folderId: string }) {
   const rates = await getExchangeRates();
   return (
-    <div className="py-8">
-      <ProductForm initialRates={rates} initialData={folderId ? { folderId } : undefined} />
-    </div>
+    <AppShell activeSection="products">
+      <div className="max-w-5xl mx-auto py-2">
+        <ProductForm
+          initialRates={rates}
+          initialData={folderId ? { folderId } : undefined}
+        />
+      </div>
+    </AppShell>
   );
 }
 
