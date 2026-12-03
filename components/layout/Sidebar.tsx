@@ -224,7 +224,10 @@ function SortableFolderRow({
         {count}
       </span>
 
-      <div ref={menuRef} className="hidden group-hover:flex items-center gap-1 shrink-0">
+      <div
+        ref={menuRef}
+        className="hidden group-hover:flex items-center gap-1 shrink-0"
+      >
         {isAdmin && (
           <button
             type="button"
@@ -319,7 +322,9 @@ export function Sidebar({
 
   const [localFolders, setLocalFolders] = useState<SidebarFolder[]>([]);
   const [localActiveCount, setLocalActiveCount] = useState<number | null>(null);
-  const [localArchiveCount, setLocalArchiveCount] = useState<number | null>(null);
+  const [localArchiveCount, setLocalArchiveCount] = useState<number | null>(
+    null,
+  );
   const [localOlxUnread, setLocalOlxUnread] = useState<number>(0);
   const [localIsAdmin, setLocalIsAdmin] = useState<boolean>(true);
   const [localHideLocked, setLocalHideLocked] = useState<boolean>(false);
@@ -390,7 +395,10 @@ export function Sidebar({
         .then((data) => {
           if (active && Array.isArray(data)) {
             setLocalOlxUnread(
-              data.reduce((sum: number, a: any) => sum + (a.unreadCount || 0), 0),
+              data.reduce(
+                (sum: number, a: any) => sum + (a.unreadCount || 0),
+                0,
+              ),
             );
           }
         })
@@ -422,7 +430,10 @@ export function Sidebar({
   useEffect(() => {
     if (!brandMenuOpen) return;
     const handleClick = (e: MouseEvent) => {
-      if (brandMenuRef.current && !brandMenuRef.current.contains(e.target as Node)) {
+      if (
+        brandMenuRef.current &&
+        !brandMenuRef.current.contains(e.target as Node)
+      ) {
         setBrandMenuOpen(false);
       }
     };
@@ -517,8 +528,7 @@ export function Sidebar({
   };
 
   const handleDeleteFolder = async (folder: SidebarFolder) => {
-    const count =
-      folderCounts?.[folder.id] ?? folder._count?.products ?? 0;
+    const count = folderCounts?.[folder.id] ?? folder._count?.products ?? 0;
     if (count > 0) {
       alert(
         `Нельзя удалить папку "${folder.name}", так как в ней есть товары (${count} шт.). Сначала переместите их или удалите.`,
@@ -879,7 +889,8 @@ export function Sidebar({
           </div>
           <p className="text-[11px] text-[var(--subtle-fg)] mt-1 truncate">
             Гость видит {guestVisibleCount}{" "}
-            {pluralizeRu(guestVisibleCount, "папку", "папки", "папок")} с иконкой
+            {pluralizeRu(guestVisibleCount, "папку", "папки", "папок")} с
+            иконкой
           </p>
         </button>
       )}
@@ -894,15 +905,15 @@ export function Sidebar({
       <div className="flex items-center gap-2.5 pt-2 px-1.5">
         <div className="size-[30px] rounded-full bg-[var(--primary)]/18 flex items-center justify-center shrink-0">
           <span className="text-[13px] font-semibold text-[var(--primary)]">
-            {isAdmin ? "П" : "Г"}
+            {isAdmin ? "П" : "Н"}
           </span>
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-[13px] font-medium text-foreground leading-tight truncate">
-            {isAdmin ? "Платон" : "Гость"}
+            {isAdmin ? "Платон" : "Никита"}
           </p>
           <p className="text-[11px] text-[var(--subtle-fg)] leading-tight truncate">
-            {isAdmin ? "Владелец" : "Ограниченный доступ"}
+            {isAdmin ? "Владелец" : "Неограниченный доступ"}
           </p>
         </div>
         <button
