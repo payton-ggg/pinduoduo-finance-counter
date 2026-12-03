@@ -153,6 +153,19 @@ export function CalculatorClient({ rates }: CalculatorClientProps) {
     [toUAH],
   );
 
+  const handleAmountChange = (value: string) => {
+    if (value === "") {
+      setAmount("");
+      return;
+    }
+    const sanitized = value.replace(/-/g, "");
+    const numericValue = parseFloat(sanitized);
+    if (!Number.isNaN(numericValue) && numericValue < 0) {
+      return;
+    }
+    setAmount(sanitized);
+  };
+
   const parsed = parseFloat(amount);
   const result = !isNaN(parsed) && parsed > 0 ? convert(parsed, from, to) : 0;
 
@@ -296,9 +309,18 @@ export function CalculatorClient({ rates }: CalculatorClientProps) {
             <input
               type="number"
               inputMode="decimal"
+              min="0"
               placeholder="0.00"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onKeyDown={(e) => {
+                if (["-", "+", "e", "E"].includes(e.key)) {
+                  e.preventDefault();
+                }
+                if (e.key === "ArrowDown" && (amount === "" || parseFloat(amount) <= 0)) {
+                  e.preventDefault();
+                }
+              }}
+              onChange={(e) => handleAmountChange(e.target.value)}
               className="w-full rounded-xl bg-muted/30 border border-border px-10 sm:px-12 py-4 sm:py-5 text-2xl sm:text-3xl font-black text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/40 hover:border-primary/30 transition-all placeholder:text-muted-foreground/30"
             />
           </div>
