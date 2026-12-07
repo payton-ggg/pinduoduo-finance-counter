@@ -3,7 +3,7 @@ import { getExchangeRates } from "@/lib/rates";
 import { getAuthRole } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import Loading from "@/app/loading";
+import Loading from "./loading";
 import { AppShell } from "@/components/layout/AppShell";
 
 export const dynamic = "force-dynamic";

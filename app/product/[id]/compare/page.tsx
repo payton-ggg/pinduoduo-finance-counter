@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 import { Suspense } from "react";
-import Loading from "@/app/loading";
+import Loading from "./loading";
 import { AppShell } from "@/components/layout/AppShell";
 
 async function CompareDataWrapper({

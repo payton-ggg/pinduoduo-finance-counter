@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { getExchangeRates } from "@/lib/rates";
 import { getAuthRole } from "@/lib/auth";
 import { Suspense } from "react";
-import Loading from "@/app/loading";
+import Loading from "./loading";
 
 async function ProductDataWrapper({ id, role }: { id: string, role: string }) {
   let rates;
