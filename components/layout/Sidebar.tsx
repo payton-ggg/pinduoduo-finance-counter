@@ -11,6 +11,7 @@ import {
   Search,
   Plus,
   Users,
+  User,
   ChevronDown,
   LogOut,
   MoreHorizontal,
@@ -48,6 +49,7 @@ export type SidebarFolder = {
   id: string;
   name: string;
   allowedForSecondPassword: boolean;
+  isPersonal?: boolean;
   _count?: { products: number };
 };
 
@@ -92,6 +94,7 @@ function SortableFolderRow({
   onCancelEdit,
   onSaveRename,
   onToggleGuest,
+  onTogglePersonal,
   onDelete,
   onSelect,
 }: {
@@ -107,6 +110,7 @@ function SortableFolderRow({
   onCancelEdit: () => void;
   onSaveRename: () => void;
   onToggleGuest: () => void;
+  onTogglePersonal: () => void;
   onDelete: () => void;
   onSelect: () => void;
 }) {
@@ -211,6 +215,15 @@ function SortableFolderRow({
         <span className="flex-1 truncate text-[13px]">{folder.name}</span>
       </button>
 
+      {folder.isPersonal && (
+        <span
+          title="Личная папка — цена продажи скрыта"
+          className="text-[var(--primary)] shrink-0 group-hover:hidden"
+        >
+          <User className="size-[13px]" />
+        </span>
+      )}
+
       {folder.allowedForSecondPassword && (
         <span
           title="Видно гостю"
@@ -277,6 +290,17 @@ function SortableFolderRow({
                   Показывать гостю
                 </>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onTogglePersonal();
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+            >
+              <User className={`size-3.5 ${folder.isPersonal ? "text-[var(--primary)]" : "text-[var(--muted-fg)]"}`} />
+              {folder.isPersonal ? "Обычная папка (с продажей)" : "Для себя (без продажи)"}
             </button>
             <button
               type="button"
@@ -521,6 +545,20 @@ export function Sidebar({
         body: JSON.stringify({
           id: folder.id,
           allowedForSecondPassword: !folder.allowedForSecondPassword,
+        }),
+      });
+      if (res.ok) await refreshFolders();
+    } catch {}
+  };
+
+  const handleToggleFolderPersonal = async (folder: SidebarFolder) => {
+    try {
+      const res = await fetch("/api/folders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: folder.id,
+          isPersonal: !folder.isPersonal,
         }),
       });
       if (res.ok) await refreshFolders();
@@ -848,6 +886,7 @@ export function Sidebar({
                 onCancelEdit={() => setEditingFolderId(null)}
                 onSaveRename={() => handleRenameFolder(folder.id)}
                 onToggleGuest={() => handleToggleFolderGuest(folder)}
+                onTogglePersonal={() => handleToggleFolderPersonal(folder)}
                 onDelete={() => handleDeleteFolder(folder)}
                 onSelect={() => handleFolderClick(folder.id)}
               />

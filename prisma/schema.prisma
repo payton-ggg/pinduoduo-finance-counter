@@ -52,6 +52,7 @@ model Folder {
   createdAt               DateTime  @default(now())
   order                   Int       @default(0)
   allowedForSecondPassword Boolean   @default(false)
+  isPersonal              Boolean   @default(false)
   products                Product[]
 }
 

@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Calendar,
   Users,
+  User,
   ExternalLink,
   Pencil,
   Check,
@@ -405,6 +406,12 @@ export function ProductPageClient({
                 <span className="inline-flex items-center gap-1.5 text-[var(--subtle-fg)]">
                   <Calendar className="size-[13px]" />
                   Добавлен {createdDateStr}
+                </span>
+              )}
+              {localProduct?.folder?.isPersonal && (
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--primary)]/12 text-[var(--primary)] font-medium">
+                  <User className="size-[13px]" />
+                  Для себя
                 </span>
               )}
               {localProduct?.folder?.allowedForSecondPassword && (
@@ -1013,7 +1020,11 @@ export function ProductPageClient({
                           </td>
 
                           <td className="py-3.5 px-3">
-                            {vm.priceInUA > 0 ? (
+                            {localProduct?.folder?.isPersonal ? (
+                              <span className="text-[12px] text-[var(--subtle-fg)]">
+                                Скрыто (для себя)
+                              </span>
+                            ) : vm.priceInUA > 0 ? (
                               <>
                                 <p className="font-mono-num text-[13px] font-medium text-foreground">
                                   {formatUAH(vm.priceInUA)}
@@ -1031,7 +1042,11 @@ export function ProductPageClient({
                           </td>
 
                           <td className="py-3.5 px-3">
-                            {vm.actualNetPrice > 0 ? (
+                            {localProduct?.folder?.isPersonal ? (
+                              <span className="text-[12px] text-[var(--subtle-fg)]">
+                                —
+                              </span>
+                            ) : vm.actualNetPrice > 0 ? (
                               <>
                                 <p
                                   className={`font-mono-num text-[13px] font-medium ${

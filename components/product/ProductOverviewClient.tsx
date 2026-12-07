@@ -673,6 +673,11 @@ export function ProductOverviewClient({
                       </div>
 
                       {/* Sell side */}
+                      {product?.folder?.isPersonal ? (
+                        <div className="p-5 flex items-center justify-center text-sm text-muted-foreground">
+                          Товар в личной папке «Для себя» — цена продажи скрыта
+                        </div>
+                      ) : (
                       <div className="p-5 space-y-4">
                         <p className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                           <TrendingUp className="h-3.5 w-3.5" />
@@ -738,6 +743,7 @@ export function ProductOverviewClient({
                           </div>
                         )}
                       </div>
+                      )}
                     </div>
                   </div>
                 );

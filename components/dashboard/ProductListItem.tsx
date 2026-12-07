@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react";
 import Image from "next/image";
-import { Check, Image as ImageIcon, Layers, MoreHorizontal, Plus, Copy, Archive, Trash2, PackageOpen } from "lucide-react";
+import { Check, Image as ImageIcon, Layers, MoreHorizontal, Plus, Copy, Archive, Trash2, PackageOpen, User } from "lucide-react";
 import { computeCardDisplay, type ProductUI } from "./ProductCard";
 import { formatUAH, getFolderColor } from "@/lib/product-finance";
 
@@ -113,27 +113,42 @@ export const ProductListItem = memo(function ProductListItem({
       </div>
 
       {/* Sale & Margin */}
-      <div className="hidden md:block w-32 shrink-0">
-        <p className="text-[11px] text-[var(--subtle-fg)]">Продажа</p>
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-mono-num text-[13px] font-semibold text-foreground">
-            {d.hasSalePrice ? formatUAH(Math.round(d.priceInUA)) : "—"}
+      {product.folderIsPersonal ? (
+        <div className="hidden md:block w-32 shrink-0">
+          <p className="text-[11px] text-[var(--subtle-fg)]">Назначение</p>
+          <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--primary)]">
+            <User className="size-3" />
+            Для себя
           </span>
-          {d.hasSalePrice && (
-            <span
-              className={`font-mono-num text-[11px] ${
-                d.unitMargin >= 0 ? "text-[var(--success)]" : "text-[var(--warning)]"
-              }`}
-            >
-              {formatUAH(Math.round(d.unitMargin), 0, true)}
-            </span>
-          )}
         </div>
-      </div>
+      ) : (
+        <div className="hidden md:block w-32 shrink-0">
+          <p className="text-[11px] text-[var(--subtle-fg)]">Продажа</p>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-mono-num text-[13px] font-semibold text-foreground">
+              {d.hasSalePrice ? formatUAH(Math.round(d.priceInUA)) : "—"}
+            </span>
+            {d.hasSalePrice && (
+              <span
+                className={`font-mono-num text-[11px] ${
+                  d.unitMargin >= 0 ? "text-[var(--success)]" : "text-[var(--warning)]"
+                }`}
+              >
+                {formatUAH(Math.round(d.unitMargin), 0, true)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ROI pill */}
       <div className="hidden lg:flex w-24 justify-end shrink-0">
-        {!d.hasSalePrice ? (
+        {product.folderIsPersonal ? (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--primary)]/12 text-[11px] text-[var(--primary)]">
+            <User className="size-3" />
+            Для себя
+          </span>
+        ) : !d.hasSalePrice ? (
           <span className="px-2 py-0.5 rounded-full bg-[var(--warning)]/12 font-mono-num text-[11px] text-[var(--warning)]">
             Нет цены
           </span>

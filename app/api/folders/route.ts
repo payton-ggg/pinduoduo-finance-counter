@@ -78,7 +78,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { id, name, allowedForSecondPassword } = await req.json();
+  const { id, name, allowedForSecondPassword, isPersonal } = await req.json();
   if (!id) {
     return NextResponse.json({ error: "ID is required" }, { status: 400 });
   }
@@ -104,6 +104,12 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Only admin can toggle visibility" }, { status: 403 });
     }
     data.allowedForSecondPassword = Boolean(allowedForSecondPassword);
+  }
+  if (isPersonal !== undefined) {
+    if (role !== "admin") {
+      return NextResponse.json({ error: "Only admin can toggle personal mode" }, { status: 403 });
+    }
+    data.isPersonal = Boolean(isPersonal);
   }
 
   const updated = await prisma.folder.update({

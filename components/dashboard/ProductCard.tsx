@@ -13,6 +13,7 @@ import {
   Trash2,
   ExternalLink,
   PackageOpen,
+  User,
 } from "lucide-react";
 import { getProductMetrics, type SortKey } from "@/lib/sorting";
 import {
@@ -60,6 +61,7 @@ export type ProductUI = {
   rateUSD?: number;
   folderId?: string | null;
   folderName?: string | null;
+  folderIsPersonal?: boolean;
   weight?: number | null;
   variantCount: number;
   variantsList?: ProductVariantUI[];
@@ -247,7 +249,12 @@ export const ProductCard = memo(function ProductCard({
 
         {/* Top-right ROI / No price pill */}
         <div className="absolute top-3 right-2.5 z-10 backdrop-blur-[7px] bg-[#0b0c0f]/55 border border-white/15 rounded-full px-2.5 py-1">
-          {!d.hasSalePrice ? (
+          {product.folderIsPersonal ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--primary)] whitespace-nowrap">
+              <User className="size-3" />
+              Для себя
+            </span>
+          ) : !d.hasSalePrice ? (
             <span className="font-mono-num text-[11px] font-medium text-[var(--warning)] whitespace-nowrap">
               Нет цены
             </span>
@@ -301,27 +308,40 @@ export const ProductCard = memo(function ProductCard({
             </p>
           </div>
 
-          <div className="space-y-0.5 min-w-0">
-            <p className="text-[11px] text-[var(--subtle-fg)]">Продажа</p>
-            <p className="font-mono-num text-[15px] font-semibold text-foreground truncate">
-              {d.hasSalePrice ? formatUAH(Math.round(d.priceInUA)) : "—"}
-            </p>
-            {d.hasSalePrice ? (
-              <p
-                className={`font-mono-num text-[11px] font-medium truncate ${
-                  d.unitMargin >= 0
-                    ? "text-[var(--success)]"
-                    : "text-[var(--warning)]"
-                }`}
-              >
-                {formatUAH(Math.round(d.unitMargin), 0, true)} / шт
+          {product.folderIsPersonal ? (
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-[11px] text-[var(--subtle-fg)]">Назначение</p>
+              <p className="text-[13px] font-medium text-[var(--primary)] flex items-center gap-1 truncate">
+                <User className="size-3.5 shrink-0" />
+                Для себя
               </p>
-            ) : (
-              <p className="text-[11px] font-medium text-[var(--warning)] truncate">
-                Цена не указана
+              <p className="text-[11px] text-[var(--subtle-fg)] truncate">
+                Без продажи
               </p>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-[11px] text-[var(--subtle-fg)]">Продажа</p>
+              <p className="font-mono-num text-[15px] font-semibold text-foreground truncate">
+                {d.hasSalePrice ? formatUAH(Math.round(d.priceInUA)) : "—"}
+              </p>
+              {d.hasSalePrice ? (
+                <p
+                  className={`font-mono-num text-[11px] font-medium truncate ${
+                    d.unitMargin >= 0
+                      ? "text-[var(--success)]"
+                      : "text-[var(--warning)]"
+                  }`}
+                >
+                  {formatUAH(Math.round(d.unitMargin), 0, true)} / шт
+                </p>
+              ) : (
+                <p className="text-[11px] font-medium text-[var(--warning)] truncate">
+                  Цена не указана
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Sales Progress */}

@@ -152,6 +152,7 @@ async function DashboardDataWrapper({
       rateUSD: firstRateUSD,
       folderId: p.folderId,
       folderName: p.folder?.name,
+      folderIsPersonal: Boolean(p.folder?.isPersonal),
       weight: totalWeight || null,
       variantCount: variants.length,
     } as ProductUI;

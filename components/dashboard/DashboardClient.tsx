@@ -312,9 +312,21 @@ export function DashboardClient({
     visibleFolders,
   ]);
 
+  const personalFolderIds = useMemo(
+    () => new Set(folders.filter((f) => f.isPersonal).map((f) => f.id)),
+    [folders],
+  );
+
   const sortedProducts = useMemo(() => {
-    return sortProducts(filteredProducts, sortBy, sortDirection, globalRate);
-  }, [filteredProducts, sortBy, sortDirection, globalRate]);
+    const sorted = sortProducts(filteredProducts, sortBy, sortDirection, globalRate);
+    if (folders.length === 0) return sorted;
+    return sorted.map((p) => {
+      const isPersonal = Boolean(p.folderId && personalFolderIds.has(p.folderId));
+      return p.folderIsPersonal === isPersonal
+        ? p
+        : { ...p, folderIsPersonal: isPersonal };
+    });
+  }, [filteredProducts, sortBy, sortDirection, globalRate, folders.length, personalFolderIds]);
 
   // If user checked specific cards, scope KPI to selection; otherwise compute over all filtered products
   const summaryProducts = useMemo(() => {
