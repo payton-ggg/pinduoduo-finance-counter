@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 import { notFound } from "next/navigation";
 import { getAuthRole } from "@/lib/auth";
 import Link from "next/link";
@@ -30,7 +32,7 @@ async function CompareDataWrapper({
 
   if (!product) return notFound();
 
-  if (role === "restricted" && !product.folder.allowedForSecondPassword) {
+  if (role === "restricted" && !product.folder?.allowedForSecondPassword) {
     return notFound();
   }
 

@@ -33,18 +33,24 @@ async function DashboardDataWrapper({
     );
   }
 
-  const data = await prisma.product.findMany({
-    where: role === "restricted" ? { folder: { allowedForSecondPassword: true } } : undefined,
-    include: {
-      variants: true,
-      expenses: true,
-      incomes: true,
-      folder: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+  let data;
+  try {
+    data = await prisma.product.findMany({
+      where: role === "restricted" ? { folder: { allowedForSecondPassword: true } } : undefined,
+      include: {
+        variants: true,
+        expenses: true,
+        incomes: true,
+        folder: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+  } catch (err) {
+    console.error("[Dashboard] Failed to load products from Prisma:", err);
+    throw err;
+  }
 
   const mapped: ProductUI[] = data.map((p: any) => {
     const variants: any[] = Array.isArray(p.variants) ? p.variants : [];

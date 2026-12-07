@@ -9,18 +9,25 @@ import { Suspense } from "react";
 import Loading from "@/app/loading";
 
 async function ProductDataWrapper({ id, role }: { id: string, role: string }) {
-  const [rates, product] = await Promise.all([
-    getExchangeRates(),
-    prisma.product.findUnique({
-      where: { id },
-      include: {
-        variants: true,
-        expenses: true,
-        incomes: true,
-        folder: true,
-      },
-    }),
-  ]);
+  let rates;
+  let product;
+  try {
+    [rates, product] = await Promise.all([
+      getExchangeRates(),
+      prisma.product.findUnique({
+        where: { id },
+        include: {
+          variants: true,
+          expenses: true,
+          incomes: true,
+          folder: true,
+        },
+      }),
+    ]);
+  } catch (err) {
+    console.error(`[ProductPage] Failed to load product ${id}:`, err);
+    throw err;
+  }
 
   if (!product) {
     notFound();
