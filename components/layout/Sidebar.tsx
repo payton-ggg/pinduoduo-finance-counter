@@ -25,6 +25,7 @@ import {
   Coins,
   RefreshCw,
   KeyRound,
+  Sparkles,
 } from "lucide-react";
 import {
   DndContext,
@@ -59,6 +60,7 @@ export type SidebarNavSection =
   | "overview"
   | "products"
   | "olx"
+  | "ai-import"
   | "calculator"
   | "archive";
 
@@ -372,7 +374,9 @@ export function Sidebar({
     activeSectionProp ??
     (pathname.startsWith("/olx")
       ? "olx"
-      : pathname.startsWith("/calculator")
+      : pathname.startsWith("/ai-import")
+        ? "ai-import"
+        : pathname.startsWith("/calculator")
         ? "calculator"
         : pathname.startsWith("/product")
           ? "products"
@@ -623,6 +627,7 @@ export function Sidebar({
     else if (section === "products") router.push("/?view=products");
     else if (section === "archive") router.push("/?activeTab=archive");
     else if (section === "olx") router.push("/olx");
+    else if (section === "ai-import") router.push("/ai-import");
     else if (section === "calculator") {
       router.push(`/calculator?from=${encodeURIComponent(pathname || "/")}`);
     }
@@ -665,6 +670,7 @@ export function Sidebar({
       badge: olxUnread > 0 ? olxUnread : undefined,
       badgeAccent: true,
     },
+    { id: "ai-import", label: "AI-импорт", icon: Sparkles },
     { id: "calculator", label: "Калькулятор", icon: Calculator },
     { id: "archive", label: "Архив", icon: Archive, badge: archiveCount },
   ];

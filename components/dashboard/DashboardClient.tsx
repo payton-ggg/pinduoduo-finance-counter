@@ -614,6 +614,12 @@ export function DashboardClient({
       updateActiveTab("archive");
     } else if (section === "olx") {
       router.push("/olx");
+    } else if (section === "ai-import") {
+      router.push(
+        selectedFolderId
+          ? `/ai-import?folderId=${selectedFolderId}`
+          : "/ai-import",
+      );
     } else if (section === "calculator") {
       router.push("/calculator?from=/");
     }
@@ -710,11 +716,17 @@ export function DashboardClient({
 
             <button
               type="button"
-              onClick={() => setIsScreenshotModalOpen(true)}
+              onClick={() =>
+                router.push(
+                  selectedFolderId
+                    ? `/ai-import?folderId=${selectedFolderId}`
+                    : "/ai-import",
+                )
+              }
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
             >
-              <Scan className="size-[15px] text-[var(--muted-fg)]" />
-              Импорт со скриншота
+              <Scan className="size-[15px] text-[var(--primary)]" />
+              AI-импорт
             </button>
 
             <button
