@@ -147,3 +147,12 @@ model CannedResponse {
   order     Int      @default(0)
   createdAt DateTime @default(now())
 }
+
+model AppSettings {
+  id               String   @id @default("default")
+  geminiApiKey     String?
+  ioNetApiKey      String?
+  openaiApiKey     String?
+  openrouterApiKey String?
+  updatedAt        DateTime @updatedAt
+}

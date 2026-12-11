@@ -24,6 +24,7 @@ import {
   GripVertical,
   Coins,
   RefreshCw,
+  KeyRound,
 } from "lucide-react";
 import {
   DndContext,
@@ -42,6 +43,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ThemeDots } from "@/components/ui/mode-toggle";
+import { AiKeysModal } from "@/components/settings/AiKeysModal";
 import { getFolderColor, pluralizeRu } from "@/lib/product-finance";
 import { logout } from "@/lib/authClient";
 
@@ -360,6 +362,7 @@ export function Sidebar({
   const [newFolderName, setNewFolderName] = useState("");
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingFolderName, setEditingFolderName] = useState("");
+  const [aiKeysOpen, setAiKeysOpen] = useState(false);
 
   const folders = foldersProp ?? localFolders;
   const isAdmin = isAdminProp ?? localIsAdmin;
@@ -895,6 +898,26 @@ export function Sidebar({
         </DndContext>
       </div>
 
+      {/* Bottom Admin Cards */}
+      {isAdmin && (
+        <button
+          type="button"
+          onClick={() => setAiKeysOpen(true)}
+          className="mt-2 w-full text-left rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--primary)]/40 px-3 py-2 transition-colors cursor-pointer"
+          title="Настроить Google Gemini и резервные API-ключи"
+        >
+          <div className="flex items-center gap-2">
+            <KeyRound className="size-3.5 shrink-0 text-[var(--primary)]" />
+            <span className="flex-1 text-[12px] font-medium text-foreground">
+              AI и ключи API
+            </span>
+          </div>
+          <p className="text-[11px] text-[var(--subtle-fg)] mt-0.5 truncate">
+            Google Gemini в приложении
+          </p>
+        </button>
+      )}
+
       {/* Bottom Guest Access Card (Admin only) */}
       {isAdmin && (
         <button
@@ -964,6 +987,8 @@ export function Sidebar({
           <LogOut className="size-[15px]" />
         </button>
       </div>
+
+      <AiKeysModal isOpen={aiKeysOpen} onClose={() => setAiKeysOpen(false)} />
     </aside>
   );
 }

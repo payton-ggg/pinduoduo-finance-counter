@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthRole } from "@/lib/auth";
+import { formatGeminiHttpError, getAiKeys } from "@/lib/ai-keys";
 
-const GEMINI_API_KEY =
-  process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
-const IO_API_KEY = process.env.IO_NET || "";
 const BASE_URL = "https://api.intelligence.io.solutions/api/v1";
 
 export async function POST(req: Request) {
@@ -14,26 +12,30 @@ export async function POST(req: Request) {
 
   try {
     const { text } = await req.json();
-    if (!text) {
-      return NextResponse.json({ error: "Text is required" }, { status: 400 });
-    }
-
-    if (!GEMINI_API_KEY && !IO_API_KEY) {
+    if (!text || !String(text).trim()) {
       return NextResponse.json(
-        { error: "GEMINI_API_KEY or IO_NET is not configured in .env" },
-        { status: 500 },
+        { error: "Введите текст товара для распознавания" },
+        { status: 400 },
       );
     }
 
-    const headers = {
-      Authorization: `Bearer ${IO_API_KEY}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    };
+    const { geminiApiKey: GEMINI_API_KEY, ioNetApiKey: IO_API_KEY } =
+      await getAiKeys();
+
+    if (!GEMINI_API_KEY && !IO_API_KEY) {
+      return NextResponse.json(
+        {
+          error:
+            "Не настроен AI API-ключ. Добавьте ключ Google Gemini в настройках AI.",
+          code: "NO_API_KEY",
+        },
+        { status: 422 },
+      );
+    }
 
     const systemPrompt = `You are an AI assistant that extracts product information from user text and returns ONLY a valid JSON object.
 Extract these fields:
-- name (string) — product name
+- name (string) — product name in Russian
 - priceCNY (number) — purchase price in Chinese Yuan
 - priceInUA (number) — selling price in Ukrainian Hryvnia
 - weight (number) — weight in grams
@@ -46,16 +48,23 @@ Extract these fields:
 If a field is not mentioned, omit it or set it to null/0 appropriately. Return only the JSON object, no markdown code blocks, no other text.`;
 
     let parsedData: any = null;
+    const errors: string[] = [];
 
     if (GEMINI_API_KEY) {
-      for (const model of ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]) {
+      for (const model of [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+      ]) {
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `${systemPrompt}\n\nUser text:\n${text}` }] }],
+              contents: [
+                { parts: [{ text: `${systemPrompt}\n\nUser text:\n${text}` }] },
+              ],
               generationConfig: { responseMimeType: "application/json" },
             }),
           },
@@ -70,6 +79,17 @@ If a field is not mentioned, omit it or set it to null/0 appropriately. Return o
             parsedData = JSON.parse(raw);
             break;
           }
+          errors.push(`${model}: пустой ответ`);
+        } else {
+          const errText = await res.text();
+          errors.push(`${model}: ${formatGeminiHttpError(res.status, errText)}`);
+          if (
+            res.status === 401 ||
+            res.status === 403 ||
+            (res.status === 400 && /API key not valid/i.test(errText))
+          ) {
+            break;
+          }
         }
       }
     }
@@ -77,7 +97,11 @@ If a field is not mentioned, omit it or set it to null/0 appropriately. Return o
     if (!parsedData && IO_API_KEY) {
       const completionRes = await fetch(`${BASE_URL}/chat/completions`, {
         method: "POST",
-        headers,
+        headers: {
+          Authorization: `Bearer ${IO_API_KEY}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
           model: "mistralai/Mistral-Large-Instruct-2411",
           messages: [
@@ -88,39 +112,39 @@ If a field is not mentioned, omit it or set it to null/0 appropriately. Return o
         }),
       });
 
-      if (!completionRes.ok) {
+      if (completionRes.ok) {
+        const completionData = await completionRes.json();
+        let content = completionData.choices?.[0]?.message?.content || "";
+        content = content.replace(/```json/gi, "").replace(/```/g, "").trim();
+        if (content) {
+          parsedData = JSON.parse(content);
+        } else {
+          errors.push("IO.net: пустой ответ");
+        }
+      } else {
         const errorText = await completionRes.text();
-        throw new Error(`Failed to get completion: ${completionRes.status} ${completionRes.statusText} - ${errorText}`);
-      }
-
-      const completionData = await completionRes.json();
-      let content = completionData.choices?.[0]?.message?.content || "";
-      content = content.replace(/```json/gi, "").replace(/```/g, "").trim();
-
-      try {
-        parsedData = JSON.parse(content);
-      } catch {
-        throw new Error("Failed to parse JSON from AI response: " + content);
+        errors.push(`IO.net (${completionRes.status}): ${errorText.slice(0, 140)}`);
       }
     }
 
     if (!parsedData) {
-      throw new Error("AI did not return valid JSON");
+      return NextResponse.json(
+        {
+          error:
+            errors[0] ||
+            "Не удалось распознать текст. Проверьте API-ключ в настройках.",
+          details: errors,
+        },
+        { status: 502 },
+      );
     }
 
     return NextResponse.json({ data: parsedData, verified: true });
-
   } catch (error: any) {
     console.error("AI parse error:", error);
-
-    return NextResponse.json({
-      warning: "API fetch failed. Returning mock data for demonstration. Error: " + error.message,
-      data: {
-        name: "Sample Product",
-        priceCNY: 150,
-        weight: 250,
-        priceInUA: 2000,
-      },
-    });
+    return NextResponse.json(
+      { error: error?.message || "Ошибка при распознавании текста" },
+      { status: 500 },
+    );
   }
 }

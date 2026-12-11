@@ -2,8 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Scan, Upload, Loader2, X, Clipboard, Sparkles } from "lucide-react";
+import {
+  Upload,
+  Loader2,
+  X,
+  Clipboard,
+  Sparkles,
+  KeyRound,
+  AlertCircle,
+} from "lucide-react";
 import { getShippingRatePerKg } from "@/lib/tariffs";
+import { AiKeysModal } from "@/components/settings/AiKeysModal";
 
 interface ScreenshotImportModalProps {
   isOpen: boolean;
@@ -95,6 +104,8 @@ export function ScreenshotImportModal({
   const [isLoading, setIsLoading] = useState(false);
   const [progressText, setProgressText] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
+  const [needsKeyConfig, setNeedsKeyConfig] = useState<boolean>(false);
+  const [aiKeysOpen, setAiKeysOpen] = useState<boolean>(false);
   const [shippingChoice, setShippingChoice] = useState<ShippingChoice>("auto");
   const [markup, setMarkup] = useState<string>("1.8");
   const [autoCrop, setAutoCrop] = useState<boolean>(true);
@@ -127,6 +138,7 @@ export function ScreenshotImportModal({
     if (files.length === 0) return;
     setIsLoading(true);
     setError(null);
+    setNeedsKeyConfig(false);
 
     try {
       const ratesRes = await fetch("/api/rates");
@@ -157,7 +169,21 @@ export function ScreenshotImportModal({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ base64Image }),
         });
-        const parseData = await parseRes.json();
+        const parseData = await parseRes.json().catch(() => ({}));
+        if (!parseRes.ok) {
+          if (
+            parseData.code === "NO_API_KEY" ||
+            parseRes.status === 401 ||
+            parseRes.status === 403 ||
+            parseRes.status === 422
+          ) {
+            setNeedsKeyConfig(true);
+          }
+          throw new Error(
+            parseData.error ||
+              `Ошибка AI-распознавания (HTTP ${parseRes.status})`,
+          );
+        }
         const parsed = parseData.data || {};
 
         // 2. Crop product photo if enabled
@@ -177,10 +203,12 @@ export function ScreenshotImportModal({
           method: "POST",
           body: formData,
         });
+        const uploadData = await uploadRes.json().catch(() => ({}));
         if (!uploadRes.ok) {
-          throw new Error("Не удалось загрузить изображение");
+          throw new Error(
+            uploadData.error || "Не удалось загрузить изображение",
+          );
         }
-        const uploadData = await uploadRes.json();
         const imageUrl = uploadData.secure_url || uploadData.url;
 
         // 3. Compute weight, shipping, and selling price
@@ -332,13 +360,24 @@ export function ScreenshotImportModal({
               AI-импорт со скриншота
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => !isLoading && onClose()}
-            className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
-          >
-            <X className="size-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setAiKeysOpen(true)}
+              disabled={isLoading}
+              title="Настроить API-ключи"
+              className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+            >
+              <KeyRound className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => !isLoading && onClose()}
+              className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
         </div>
 
         <div className="p-5 space-y-4">
@@ -474,12 +513,27 @@ export function ScreenshotImportModal({
           </div>
 
           {error && (
-            <p className="text-[12px] text-destructive bg-destructive/10 border border-destructive/20 rounded-[8px] px-3 py-2">
-              {error}
-            </p>
+            <div className="space-y-2 text-[12px] text-destructive bg-destructive/10 border border-destructive/25 rounded-[8px] px-3 py-2.5">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+              {needsKeyConfig && (
+                <button
+                  type="button"
+                  onClick={() => setAiKeysOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border-subtle)] text-[11px] font-medium text-foreground hover:border-[var(--primary)]/50 cursor-pointer"
+                >
+                  <KeyRound className="size-3 text-[var(--primary)]" />
+                  Настроить API-ключи
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
+
+      <AiKeysModal isOpen={aiKeysOpen} onClose={() => setAiKeysOpen(false)} />
     </div>
   );
 }

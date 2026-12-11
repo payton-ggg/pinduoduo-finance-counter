@@ -501,7 +501,13 @@ export default function ProductForm({
         body: JSON.stringify({ imageUrl }),
       });
 
-      const parseData = await parseRes.json();
+      const parseData = await parseRes.json().catch(() => ({}));
+      if (!parseRes.ok) {
+        throw new Error(
+          parseData.error ||
+            `Ошибка AI-распознавания (HTTP ${parseRes.status})`,
+        );
+      }
       if (parseData.data) {
         const p = parseData.data;
         if (p.name) setValue("name", p.name, { shouldDirty: true });

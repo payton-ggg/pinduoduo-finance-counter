@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthRole } from "@/lib/auth";
+import { formatGeminiHttpError, getAiKeys } from "@/lib/ai-keys";
 
 export async function POST(req: Request) {
   const role = await getAuthRole();
@@ -8,17 +9,34 @@ export async function POST(req: Request) {
   }
 
   try {
-    const IO_API_KEY = process.env.IO_NET || "";
-    const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
-    const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || "";
-    const GEMINI_API_KEY =
-      process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+    const {
+      geminiApiKey: GEMINI_API_KEY,
+      ioNetApiKey: IO_API_KEY,
+      openaiApiKey: OPENAI_API_KEY,
+      openrouterApiKey: OPENROUTER_API_KEY,
+    } = await getAiKeys();
+
+    if (
+      !GEMINI_API_KEY &&
+      !IO_API_KEY &&
+      !OPENAI_API_KEY &&
+      !OPENROUTER_API_KEY
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Не настроен ни один AI API-ключ. Добавьте ключ Google Gemini в настройках AI.",
+          code: "NO_API_KEY",
+        },
+        { status: 422 },
+      );
+    }
 
     const { imageUrl, base64Image } = await req.json();
 
     if (!imageUrl && !base64Image) {
       return NextResponse.json(
-        { error: "Either imageUrl or base64Image is required" },
+        { error: "Не передано изображение (imageUrl или base64Image)" },
         { status: 400 },
       );
     }
@@ -43,20 +61,26 @@ Return ONLY a valid JSON object with keys: name, priceCNY, weight, shippingType,
 No markdown formatting, no code blocks, only raw JSON.`;
 
     let parsedData: any = null;
+    let providerUsed: string | null = null;
+    const providerErrors: string[] = [];
+    let rateLimited = false;
 
-    // 1. Google Gemini API (100% Free Tier via Google AI Studio)
-    if (!parsedData && GEMINI_API_KEY) {
+    // 1. Google Gemini API (Primary)
+    if (GEMINI_API_KEY) {
       try {
         let base64Data = "";
         let mimeType = "image/jpeg";
 
         if (imageUrl) {
           const imgRes = await fetch(imageUrl);
+          if (!imgRes.ok) {
+            throw new Error(`Не удалось загрузить фото по URL (${imgRes.status})`);
+          }
           const arrayBuf = await imgRes.arrayBuffer();
           base64Data = Buffer.from(arrayBuf).toString("base64");
           mimeType = imgRes.headers.get("content-type") || "image/jpeg";
         } else if (base64Image) {
-          const match = base64Image.match(/^data:(image\/\w+);base64,(.+)$/);
+          const match = base64Image.match(/^data:(image\/[\w+.-]+);base64,(.+)$/);
           if (match) {
             mimeType = match[1];
             base64Data = match[2];
@@ -70,13 +94,9 @@ No markdown formatting, no code blocks, only raw JSON.`;
           { ver: "v1beta", model: "gemini-2.5-flash-lite" },
           { ver: "v1beta", model: "gemini-2.0-flash" },
           { ver: "v1beta", model: "gemini-2.0-flash-lite" },
-          { ver: "v1", model: "gemini-2.5-flash" },
         ];
 
-        let quotaErrorOccurred = false;
-
         for (const target of geminiTargets) {
-          if (parsedData) break;
           const geminiRes = await fetch(
             `https://generativelanguage.googleapis.com/${target.ver}/models/${target.model}:generateContent?key=${GEMINI_API_KEY}`,
             {
@@ -110,69 +130,80 @@ No markdown formatting, no code blocks, only raw JSON.`;
             text = text.replace(/```json/gi, "").replace(/```/g, "").trim();
             if (text) {
               parsedData = JSON.parse(text);
+              providerUsed = `gemini:${target.model}`;
               break;
             }
+            providerErrors.push(
+              `${target.model}: пустой ответ от модели`,
+            );
           } else {
             const errText = await geminiRes.text();
-            console.warn(
-              `Gemini API (${target.ver}/${target.model}) error:`,
-              geminiRes.status,
-              errText,
-            );
+            const formatted = formatGeminiHttpError(geminiRes.status, errText);
+            providerErrors.push(`${target.model}: ${formatted}`);
             if (geminiRes.status === 429) {
-              quotaErrorOccurred = true;
+              rateLimited = true;
+            }
+            // Stop immediately on invalid API key (400/401/403)
+            if (
+              geminiRes.status === 401 ||
+              geminiRes.status === 403 ||
+              (geminiRes.status === 400 && /API key not valid/i.test(errText))
+            ) {
+              break;
             }
           }
         }
-
-        if (!parsedData && quotaErrorOccurred) {
-          parsedData = {
-            name: "",
-            priceCNY: 0,
-            pddSearchQuery: "",
-            sellsCount: 0,
-            warning:
-              "Google AI Studio временно ограничивает лимит запросов (429 Rate Limit). Подождите 1 минуту и повторите попытку.",
-          };
-        }
       } catch (err) {
-        console.error("Gemini Vision AI error:", err);
+        const msg = err instanceof Error ? err.message : String(err);
+        providerErrors.push(`Gemini: ${msg}`);
       }
     }
 
-    // 2. OpenAI / OpenRouter / IO.net API
+    // 2. Fallback: IO.net / OpenAI / OpenRouter
     if (!parsedData) {
-      let apiUrl = "";
-      let apiKey = "";
-      let modelName = "";
+      const fallbacks = [
+        IO_API_KEY
+          ? {
+              name: "io.net",
+              url: "https://api.intelligence.io.solutions/api/v1/chat/completions",
+              key: IO_API_KEY,
+              model: "qwen/qwen-2.5-vl-72b-instruct",
+            }
+          : null,
+        OPENAI_API_KEY
+          ? {
+              name: "openai",
+              url: "https://api.openai.com/v1/chat/completions",
+              key: OPENAI_API_KEY,
+              model: "gpt-4o-mini",
+            }
+          : null,
+        OPENROUTER_API_KEY
+          ? {
+              name: "openrouter",
+              url: "https://openrouter.ai/api/v1/chat/completions",
+              key: OPENROUTER_API_KEY,
+              model: "google/gemini-2.5-flash:free",
+            }
+          : null,
+      ].filter(Boolean) as {
+        name: string;
+        url: string;
+        key: string;
+        model: string;
+      }[];
 
-      if (IO_API_KEY) {
-        apiUrl = "https://api.intelligence.io.solutions/api/v1/chat/completions";
-        apiKey = IO_API_KEY;
-        modelName = "qwen/qwen-2.5-vl-72b-instruct";
-      } else if (OPENAI_API_KEY) {
-        apiUrl = "https://api.openai.com/v1/chat/completions";
-        apiKey = OPENAI_API_KEY;
-        modelName = "gpt-4o-mini";
-      } else if (OPENROUTER_API_KEY) {
-        apiUrl = "https://openrouter.ai/api/v1/chat/completions";
-        apiKey = OPENROUTER_API_KEY;
-        modelName = "google/gemini-2.5-flash:free";
-      }
-
-      if (apiKey) {
+      for (const fb of fallbacks) {
         try {
-          const headers = {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          };
-
-          const completionRes = await fetch(apiUrl, {
+          const completionRes = await fetch(fb.url, {
             method: "POST",
-            headers,
+            headers: {
+              Authorization: `Bearer ${fb.key}`,
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
             body: JSON.stringify({
-              model: modelName,
+              model: fb.model,
               messages: [
                 { role: "system", content: systemPrompt },
                 {
@@ -197,31 +228,55 @@ No markdown formatting, no code blocks, only raw JSON.`;
             const completionData = await completionRes.json();
             let content =
               completionData.choices?.[0]?.message?.content || "";
-            content = content.replace(/```json/gi, "").replace(/```/g, "").trim();
-            parsedData = JSON.parse(content);
+            content = content
+              .replace(/```json/gi, "")
+              .replace(/```/g, "")
+              .trim();
+            if (content) {
+              parsedData = JSON.parse(content);
+              providerUsed = `${fb.name}:${fb.model}`;
+              break;
+            }
+            providerErrors.push(`${fb.name}: пустой ответ`);
+          } else {
+            const errBody = await completionRes.text();
+            providerErrors.push(
+              `${fb.name} (${completionRes.status}): ${errBody.slice(0, 140)}`,
+            );
+            if (completionRes.status === 429) rateLimited = true;
           }
         } catch (err) {
-          console.error("Error calling Vision API:", err);
+          const msg = err instanceof Error ? err.message : String(err);
+          providerErrors.push(`${fb.name}: ${msg}`);
         }
       }
     }
 
     if (!parsedData) {
-      parsedData = {
-        name: "",
-        priceCNY: 0,
-        pddSearchQuery: "",
-        sellsCount: 0,
-        warning:
-          "Изображение загружено в галерею. Для автоматического распознавания данных укажите GEMINI_API_KEY (бесплатно в Google AI Studio).",
-      };
+      return NextResponse.json(
+        {
+          error:
+            providerErrors[0] ||
+            "Не удалось распознать скриншот. Проверьте API-ключ в настройках.",
+          details: providerErrors,
+          code: rateLimited ? "RATE_LIMIT" : "PROVIDER_ERROR",
+        },
+        { status: rateLimited ? 429 : 502 },
+      );
     }
 
-    return NextResponse.json({ data: parsedData, success: true });
+    return NextResponse.json({
+      data: parsedData,
+      provider: providerUsed,
+      success: true,
+    });
   } catch (error: any) {
     console.error("AI image parse error:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to process screenshot" },
+      {
+        error: error?.message || "Внутренняя ошибка при разборе скриншота",
+        code: "INTERNAL_ERROR",
+      },
       { status: 500 },
     );
   }
