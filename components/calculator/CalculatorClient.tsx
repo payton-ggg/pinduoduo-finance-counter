@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { ArrowLeft, RefreshCw, ArrowUpDown, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/authClient";
@@ -137,12 +137,15 @@ export function CalculatorClient({ rates }: CalculatorClientProps) {
     }
   }, []);
 
-  const toUAH: Record<Currency, number> = {
-    UAH: 1,
-    USD: rates.usd,
-    EUR: rates.eur,
-    CNY: rates.cny,
-  };
+  const toUAH: Record<Currency, number> = useMemo(
+    () => ({
+      UAH: 1,
+      USD: rates.usd,
+      EUR: rates.eur,
+      CNY: rates.cny,
+    }),
+    [rates.usd, rates.eur, rates.cny],
+  );
 
   const convert = useCallback(
     (value: number, fromCur: Currency, toCur: Currency) => {

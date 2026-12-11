@@ -115,8 +115,8 @@ export function ScreenshotImportModal({
       .then((data) => {
         if (Array.isArray(data)) {
           setFolders(data);
-          if (!selectedFolderId && data.length > 0 && !targetFolderId) {
-            setTargetFolderId(data[0].id);
+          if (!selectedFolderId && data.length > 0) {
+            setTargetFolderId((prev) => prev || data[0].id);
           }
         }
       })
@@ -291,6 +291,9 @@ export function ScreenshotImportModal({
     }
   };
 
+  const processFilesRef = useRef(processFiles);
+  processFilesRef.current = processFiles;
+
   useEffect(() => {
     if (!isOpen) return;
     const handlePaste = (e: ClipboardEvent) => {
@@ -304,12 +307,12 @@ export function ScreenshotImportModal({
         }
       }
       if (pastedFiles.length > 0) {
-        processFiles(pastedFiles);
+        processFilesRef.current(pastedFiles);
       }
     };
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
-  }, [isOpen, targetFolderId, shippingChoice, markup, autoCrop, createImmediately]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

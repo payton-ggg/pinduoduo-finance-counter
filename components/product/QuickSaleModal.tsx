@@ -76,6 +76,7 @@ export function QuickSaleModal({
     } else {
       setUnitAmount("");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialVariantId]);
 
   const handleVariantChange = (vId: string) => {

@@ -76,6 +76,7 @@ export function ProductSidebar({
     if (thread) {
       setBuyerNotes(thread.buyerNotes || "");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thread?.id, thread?.buyerNotes]);
 
   // Загрузка каталога для выбора привязки

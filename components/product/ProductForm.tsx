@@ -245,6 +245,7 @@ export default function ProductForm({
         ...watchedValues,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serializedValues, onValuesChange, initialData]);
 
   const {
@@ -291,6 +292,7 @@ export default function ProductForm({
       }
     };
     fetchRates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialData, initialRates, setValue]);
 
   const variants = watch("variants");
@@ -548,6 +550,7 @@ export default function ProductForm({
     };
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onSubmit = async (values: FormValues) => {

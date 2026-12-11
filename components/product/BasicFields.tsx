@@ -99,6 +99,7 @@ export function VariantFields({
     if (autoCalculate) {
       calculateShipping();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     weight,
     purchasedCount,

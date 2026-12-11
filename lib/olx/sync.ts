@@ -105,7 +105,7 @@ export async function syncAccount(accountId: string) {
       const olxThreadId = String(threadData.id);
 
       // Ищем существующий тред
-      let existingThread = await prisma.olxThread.findUnique({
+      const existingThread = await prisma.olxThread.findUnique({
         where: {
           accountId_olxThreadId: {
             accountId: account.id,

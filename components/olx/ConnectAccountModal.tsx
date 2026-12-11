@@ -89,6 +89,7 @@ export function ConnectAccountModal({
         setError("Код авторизации получен, но отсутствуют Client ID и Client Secret. Введите их ниже.");
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, isOpen]);
 
   const handleExchangeOAuthCode = async (

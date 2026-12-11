@@ -305,7 +305,7 @@ export function PriceManagementModal({
 		let totalProjectedRev = 0;
 		let totalUnits = 0;
 		let totalSold = 0;
-		let changedVariantsCount = Object.keys(drafts).length;
+		const changedVariantsCount = Object.keys(drafts).length;
 
 		products.forEach((p) => {
 			const variants =
