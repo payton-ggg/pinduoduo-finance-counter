@@ -1,19 +1,16 @@
 import { NextResponse } from "next/server";
 import { getAuthRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatGeminiHttpError, getAiKeys, maskKey } from "@/lib/ai-keys";
+import {
+  fetchSuitableGeminiModels,
+  formatGeminiHttpError,
+  getAiKeys,
+  maskKey,
+} from "@/lib/ai-keys";
 
-export async function GET() {
-  const role = await getAuthRole();
-  if (!role) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (role !== "admin") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  const keys = await getAiKeys();
-  return NextResponse.json({
+function formatKeysResponse(keys: Awaited<ReturnType<typeof getAiKeys>>) {
+  return {
+    geminiModel: keys.geminiModel || "auto",
     gemini: {
       configured: Boolean(keys.geminiApiKey),
       masked: maskKey(keys.geminiApiKey),
@@ -34,7 +31,20 @@ export async function GET() {
       masked: maskKey(keys.openrouterApiKey),
       source: keys.sources.openrouter,
     },
-  });
+  };
+}
+
+export async function GET() {
+  const role = await getAuthRole();
+  if (!role) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (role !== "admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const keys = await getAiKeys();
+  return NextResponse.json(formatKeysResponse(keys));
 }
 
 export async function PUT(req: Request) {
@@ -50,14 +60,18 @@ export async function PUT(req: Request) {
     const body = await req.json();
     const data: {
       geminiApiKey?: string | null;
+      geminiModel?: string | null;
       ioNetApiKey?: string | null;
       openaiApiKey?: string | null;
       openrouterApiKey?: string | null;
     } = {};
 
-    // Undefined = keep existing; empty string = clear DB override
     if (body.geminiApiKey !== undefined) {
       data.geminiApiKey = String(body.geminiApiKey).trim() || null;
+    }
+    if (body.geminiModel !== undefined) {
+      const m = String(body.geminiModel).trim();
+      data.geminiModel = !m || m === "auto" ? null : m;
     }
     if (body.ioNetApiKey !== undefined) {
       data.ioNetApiKey = String(body.ioNetApiKey).trim() || null;
@@ -78,26 +92,7 @@ export async function PUT(req: Request) {
     const updated = await getAiKeys();
     return NextResponse.json({
       ok: true,
-      gemini: {
-        configured: Boolean(updated.geminiApiKey),
-        masked: maskKey(updated.geminiApiKey),
-        source: updated.sources.gemini,
-      },
-      ioNet: {
-        configured: Boolean(updated.ioNetApiKey),
-        masked: maskKey(updated.ioNetApiKey),
-        source: updated.sources.ioNet,
-      },
-      openai: {
-        configured: Boolean(updated.openaiApiKey),
-        masked: maskKey(updated.openaiApiKey),
-        source: updated.sources.openai,
-      },
-      openrouter: {
-        configured: Boolean(updated.openrouterApiKey),
-        masked: maskKey(updated.openrouterApiKey),
-        source: updated.sources.openrouter,
-      },
+      ...formatKeysResponse(updated),
     });
   } catch (err) {
     const message =
@@ -122,13 +117,24 @@ export async function POST(req: Request) {
 
     if (!testKey) {
       return NextResponse.json(
-        { error: "Укажите Google Gemini API ключ для проверки" },
+        { error: "Укажите Google Gemini API ключ" },
         { status: 400 },
       );
     }
 
+    if (body.action === "listModels") {
+      const models = await fetchSuitableGeminiModels(testKey);
+      return NextResponse.json({ ok: true, models });
+    }
+
+    const selectedModel = String(
+      body.geminiModel && body.geminiModel !== "auto"
+        ? body.geminiModel
+        : keys.geminiModel || "gemini-2.5-flash",
+    ).trim();
+
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${testKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${testKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -148,11 +154,11 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: "Ключ Google Gemini рабочий (gemini-2.5-flash отвечает).",
+      message: `Ключ Google Gemini рабочий (${selectedModel} отвечает).`,
     });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Ошибка сети при проверке ключа";
+      err instanceof Error ? err.message : "Ошибка сети при обращении к Gemini";
     return NextResponse.json({ ok: false, error: message }, { status: 502 });
   }
 }

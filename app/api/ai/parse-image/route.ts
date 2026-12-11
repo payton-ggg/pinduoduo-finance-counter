@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   try {
     const {
       geminiApiKey: GEMINI_API_KEY,
+      geminiModel: SELECTED_GEMINI_MODEL,
       ioNetApiKey: IO_API_KEY,
       openaiApiKey: OPENAI_API_KEY,
       openrouterApiKey: OPENROUTER_API_KEY,
@@ -89,12 +90,14 @@ No markdown formatting, no code blocks, only raw JSON.`;
           }
         }
 
-        const geminiTargets = [
-          { ver: "v1beta", model: "gemini-2.5-flash" },
-          { ver: "v1beta", model: "gemini-2.5-flash-lite" },
-          { ver: "v1beta", model: "gemini-2.0-flash" },
-          { ver: "v1beta", model: "gemini-2.0-flash-lite" },
-        ];
+        const geminiTargets = SELECTED_GEMINI_MODEL
+          ? [{ ver: "v1beta", model: SELECTED_GEMINI_MODEL }]
+          : [
+              { ver: "v1beta", model: "gemini-2.5-flash" },
+              { ver: "v1beta", model: "gemini-2.5-flash-lite" },
+              { ver: "v1beta", model: "gemini-2.0-flash" },
+              { ver: "v1beta", model: "gemini-2.0-flash-lite" },
+            ];
 
         for (const target of geminiTargets) {
           const geminiRes = await fetch(

@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Trash2,
   Sparkles,
+  RefreshCw,
 } from "lucide-react";
 
 interface KeyStatus {
@@ -21,7 +22,14 @@ interface KeyStatus {
   source: "db" | "env" | "none";
 }
 
+interface GeminiModelInfo {
+  id: string;
+  displayName: string;
+  description: string;
+}
+
 interface AiKeysResponse {
+  geminiModel: string;
   gemini: KeyStatus;
   ioNet: KeyStatus;
   openai: KeyStatus;
@@ -55,6 +63,10 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
   const [testing, setTesting] = useState(false);
 
   const [geminiKey, setGeminiKey] = useState("");
+  const [selectedModel, setSelectedModel] = useState("auto");
+  const [initialModel, setInitialModel] = useState("auto");
+  const [availableModels, setAvailableModels] = useState<GeminiModelInfo[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
   const [ioNetKey, setIoNetKey] = useState("");
   const [openaiKey, setOpenaiKey] = useState("");
   const [openrouterKey, setOpenrouterKey] = useState("");
@@ -63,6 +75,35 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
   const [showFallbacks, setShowFallbacks] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const fetchModels = async (overrideKey?: string) => {
+    setLoadingModels(true);
+    try {
+      const res = await fetch("/api/settings/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "listModels",
+          geminiApiKey: overrideKey?.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Не удалось загрузить список моделей");
+      }
+      if (Array.isArray(data.models)) {
+        setAvailableModels(data.models);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Не удалось получить список моделей Gemini",
+      );
+    } finally {
+      setLoadingModels(false);
+    }
+  };
 
   const loadStatus = async () => {
     setLoading(true);
@@ -74,6 +115,12 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
         throw new Error(data.error || "Не удалось загрузить настройки");
       }
       setStatus(data);
+      const modelVal = data.geminiModel || "auto";
+      setSelectedModel(modelVal);
+      setInitialModel(modelVal);
+      if (data.gemini?.configured) {
+        fetchModels();
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Ошибка загрузки настроек AI",
@@ -92,6 +139,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
     setOpenaiKey("");
     setOpenrouterKey("");
     loadStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -103,12 +151,13 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
     try {
       const payload: Record<string, string> = {};
       if (geminiKey.trim()) payload.geminiApiKey = geminiKey.trim();
+      if (selectedModel !== initialModel) payload.geminiModel = selectedModel;
       if (ioNetKey.trim()) payload.ioNetApiKey = ioNetKey.trim();
       if (openaiKey.trim()) payload.openaiApiKey = openaiKey.trim();
       if (openrouterKey.trim()) payload.openrouterApiKey = openrouterKey.trim();
 
       if (Object.keys(payload).length === 0) {
-        setError("Введите хотя бы один новый ключ для сохранения.");
+        setError("Введите новый ключ или выберите другую модель для сохранения.");
         setSaving(false);
         return;
       }
@@ -124,11 +173,17 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
       }
 
       setStatus(data);
+      const modelVal = data.geminiModel || "auto";
+      setSelectedModel(modelVal);
+      setInitialModel(modelVal);
       setGeminiKey("");
       setIoNetKey("");
       setOpenaiKey("");
       setOpenrouterKey("");
-      setSuccessMsg("API-ключи сохранены в базе приложения.");
+      setSuccessMsg("Настройки AI сохранены в базе приложения.");
+      if (data.gemini?.configured && availableModels.length === 0) {
+        fetchModels();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не удалось сохранить");
     } finally {
@@ -169,6 +224,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           geminiApiKey: geminiKey.trim() || undefined,
+          geminiModel: selectedModel,
         }),
       });
       const data = await res.json();
@@ -287,6 +343,49 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                       <Trash2 className="size-3.5" />
                     </button>
                   )}
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] text-[var(--muted-fg)]">
+                      Модель Google Gemini{" "}
+                      {availableModels.length > 0 &&
+                        `(${availableModels.length} доступно)`}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => fetchModels(geminiKey)}
+                      disabled={
+                        loadingModels ||
+                        (!geminiKey.trim() && !status?.gemini.configured)
+                      }
+                      className="inline-flex items-center gap-1 text-[11px] text-[var(--primary)] hover:underline disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw
+                        className={`size-3 ${loadingModels ? "animate-spin" : ""}`}
+                      />
+                      Обновить список моделей
+                    </button>
+                  </div>
+                  <select
+                    value={selectedModel}
+                    onChange={(e) => setSelectedModel(e.target.value)}
+                    disabled={loadingModels}
+                    className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                  >
+                    <option value="auto">
+                      Авто (gemini-2.5-flash → flash-lite → 2.0-flash)
+                    </option>
+                    {selectedModel !== "auto" &&
+                      !availableModels.some((m) => m.id === selectedModel) && (
+                        <option value={selectedModel}>{selectedModel}</option>
+                      )}
+                    {availableModels.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.displayName} ({m.id})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-[var(--subtle-fg)]">

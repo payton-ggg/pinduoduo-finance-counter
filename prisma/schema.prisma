@@ -151,6 +151,7 @@ model CannedResponse {
 model AppSettings {
   id               String   @id @default("default")
   geminiApiKey     String?
+  geminiModel      String?
   ioNetApiKey      String?
   openaiApiKey     String?
   openrouterApiKey String?

@@ -19,8 +19,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const { geminiApiKey: GEMINI_API_KEY, ioNetApiKey: IO_API_KEY } =
-      await getAiKeys();
+    const {
+      geminiApiKey: GEMINI_API_KEY,
+      geminiModel: SELECTED_GEMINI_MODEL,
+      ioNetApiKey: IO_API_KEY,
+    } = await getAiKeys();
 
     if (!GEMINI_API_KEY && !IO_API_KEY) {
       return NextResponse.json(
@@ -51,11 +54,10 @@ If a field is not mentioned, omit it or set it to null/0 appropriately. Return o
     const errors: string[] = [];
 
     if (GEMINI_API_KEY) {
-      for (const model of [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
-      ]) {
+      const modelsToTry = SELECTED_GEMINI_MODEL
+        ? [SELECTED_GEMINI_MODEL]
+        : ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+      for (const model of modelsToTry) {
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
           {
