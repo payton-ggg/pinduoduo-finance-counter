@@ -181,6 +181,38 @@ export default function ProductForm({
           setValue("variants.0.priceCNY", Number(parsed.priceCNY), {
             shouldDirty: true,
           });
+        if (parsed.weight)
+          setValue("variants.0.weight", Number(parsed.weight), {
+            shouldDirty: true,
+          });
+        if (parsed.shippingType)
+          setValue("variants.0.shippingType", parsed.shippingType, {
+            shouldDirty: true,
+          });
+        if (parsed.purchasedCount)
+          setValue("variants.0.purchasedCount", Number(parsed.purchasedCount), {
+            shouldDirty: true,
+          });
+        if (parsed.rateCNY)
+          setValue("variants.0.rateCNY", Number(parsed.rateCNY), {
+            shouldDirty: true,
+          });
+        if (parsed.rateUSD)
+          setValue("variants.0.rateUSD", Number(parsed.rateUSD), {
+            shouldDirty: true,
+          });
+        if (parsed.shippingUA)
+          setValue("variants.0.shippingUA", Number(parsed.shippingUA), {
+            shouldDirty: true,
+          });
+        if (parsed.priceInUA)
+          setValue("variants.0.priceInUA", Number(parsed.priceInUA), {
+            shouldDirty: true,
+          });
+        if (parsed.netPrice)
+          setValue("variants.0.netPrice", Number(parsed.netPrice), {
+            shouldDirty: true,
+          });
         if (parsed.pddSearchQuery)
           setValue("variants.0.pddSearchQuery", parsed.pddSearchQuery, {
             shouldDirty: true,
@@ -191,7 +223,7 @@ export default function ProductForm({
           });
         setAiSuccessMessage(
           parsed.warning ||
-            "Скриншот успешно распознан! Фото добавлено в галерею, параметры занесены.",
+            "Скриншот успешно распознан! Фото обрезано и добавлено, все параметры и цены рассчитаны.",
         );
       }
     } catch {}

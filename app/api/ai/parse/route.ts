@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAuthRole } from "@/lib/auth";
 
+const GEMINI_API_KEY =
+  process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
 const IO_API_KEY = process.env.IO_NET || "";
 const BASE_URL = "https://api.intelligence.io.solutions/api/v1";
 
@@ -16,9 +18,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Text is required" }, { status: 400 });
     }
 
-    if (!IO_API_KEY) {
+    if (!GEMINI_API_KEY && !IO_API_KEY) {
       return NextResponse.json(
-        { error: "IO_NET is not configured in .env" },
+        { error: "GEMINI_API_KEY or IO_NET is not configured in .env" },
         { status: 500 },
       );
     }
@@ -43,34 +45,67 @@ Extract these fields:
 
 If a field is not mentioned, omit it or set it to null/0 appropriately. Return only the JSON object, no markdown code blocks, no other text.`;
 
-    const completionRes = await fetch(`${BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: "mistralai/Mistral-Large-Instruct-2411",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: text },
-        ],
-        stream: false,
-      }),
-    });
+    let parsedData: any = null;
 
-    if (!completionRes.ok) {
-      const errorText = await completionRes.text();
-      throw new Error(`Failed to get completion: ${completionRes.status} ${completionRes.statusText} - ${errorText}`);
+    if (GEMINI_API_KEY) {
+      for (const model of ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}\n\nUser text:\n${text}` }] }],
+              generationConfig: { responseMimeType: "application/json" },
+            }),
+          },
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || "")
+            .replace(/```json/gi, "")
+            .replace(/```/g, "")
+            .trim();
+          if (raw) {
+            parsedData = JSON.parse(raw);
+            break;
+          }
+        }
+      }
     }
 
-    const completionData = await completionRes.json();
-    let content = completionData.choices?.[0]?.message?.content || "";
+    if (!parsedData && IO_API_KEY) {
+      const completionRes = await fetch(`${BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          model: "mistralai/Mistral-Large-Instruct-2411",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: text },
+          ],
+          stream: false,
+        }),
+      });
 
-    content = content.replace(/```json/gi, "").replace(/```/g, "").trim();
+      if (!completionRes.ok) {
+        const errorText = await completionRes.text();
+        throw new Error(`Failed to get completion: ${completionRes.status} ${completionRes.statusText} - ${errorText}`);
+      }
 
-    let parsedData;
-    try {
-      parsedData = JSON.parse(content);
-    } catch (e) {
-      throw new Error("Failed to parse JSON from AI response: " + content);
+      const completionData = await completionRes.json();
+      let content = completionData.choices?.[0]?.message?.content || "";
+      content = content.replace(/```json/gi, "").replace(/```/g, "").trim();
+
+      try {
+        parsedData = JSON.parse(content);
+      } catch {
+        throw new Error("Failed to parse JSON from AI response: " + content);
+      }
+    }
+
+    if (!parsedData) {
+      throw new Error("AI did not return valid JSON");
     }
 
     return NextResponse.json({ data: parsedData, verified: true });
