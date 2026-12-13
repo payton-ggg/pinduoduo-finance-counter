@@ -1,18 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
+import "./helpers/ts-loader.mjs";
+
+const {
   calcOlxNetPrice,
   calcVariantMetrics,
   calcProductTotals,
   calcPaybackSummary,
   calcDashboardSummary,
   pluralizeRu,
-} from "../lib/product-finance.ts";
+} = await import("../lib/product-finance.ts");
 
-test("calcOlxNetPrice applies 3% + 30 UAH default formula and supports custom flat fee", () => {
+test("calcOlxNetPrice applies 3% + 30 UAH default formula, clamps >= 0, and supports custom flat fee", () => {
   assert.equal(calcOlxNetPrice(1400), 1328);
   assert.equal(calcOlxNetPrice(2200), 2104);
   assert.equal(calcOlxNetPrice(1400, 0), 1358);
+  assert.equal(calcOlxNetPrice(20), 0);
   assert.equal(calcOlxNetPrice(0), 0);
   assert.equal(calcOlxNetPrice(null), 0);
 });
@@ -125,6 +128,45 @@ test("calcDashboardSummary clamps actual profit at 0 when below break-even and c
   assert.equal(dash.actualProfit, 0);
   assert.equal(dash.noPriceCount, 1);
   assert.equal(dash.folderDistribution.length, 2);
+});
+
+test("calcDashboardSummary excludes folderIsPersonal products from noPriceCount and projected resale profit", () => {
+  const dash = calcDashboardSummary(
+    [
+      {
+        id: "1",
+        name: "Resale item",
+        spent: 1000,
+        income: 0,
+        priceCNY: 100,
+        priceInUA: 1400,
+        totalPurchased: 1,
+        sellsCount: 0,
+        folderId: "f1",
+        folderName: "Shop",
+        folderIsPersonal: false,
+      },
+      {
+        id: "2",
+        name: "Personal item",
+        spent: 800,
+        income: 0,
+        priceCNY: 100,
+        priceInUA: 0,
+        totalPurchased: 1,
+        sellsCount: 0,
+        folderId: "f-personal",
+        folderName: "Личные траты",
+        folderIsPersonal: true,
+      },
+    ],
+    6,
+  );
+
+  assert.equal(dash.totalSpent, 1800);
+  assert.equal(dash.noPriceCount, 0);
+  assert.equal(dash.totalProjectedProfit, 328); // 1328 - 1000, not dragged down by -800
+  assert.ok(Math.abs(dash.projectedRoi - 32.8) < 0.01);
 });
 
 test("pluralizeRu formats Russian noun forms accurately", () => {

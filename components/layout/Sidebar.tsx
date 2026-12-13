@@ -222,7 +222,7 @@ function SortableFolderRow({
       {folder.isPersonal && (
         <span
           title="Личная папка — цена продажи скрыта"
-          className="text-[var(--primary)] shrink-0 group-hover:hidden"
+          className="text-[var(--primary)] shrink-0 lg:group-hover:hidden"
         >
           <User className="size-[13px]" />
         </span>
@@ -231,19 +231,19 @@ function SortableFolderRow({
       {folder.allowedForSecondPassword && (
         <span
           title="Видно гостю"
-          className="text-[var(--subtle-fg)] shrink-0 group-hover:hidden"
+          className="text-[var(--subtle-fg)] shrink-0 lg:group-hover:hidden"
         >
           <Users className="size-[13px]" />
         </span>
       )}
 
-      <span className="font-mono-num text-[12px] font-medium text-[var(--subtle-fg)] shrink-0 group-hover:hidden">
+      <span className="font-mono-num text-[12px] font-medium text-[var(--subtle-fg)] shrink-0 lg:group-hover:hidden">
         {count}
       </span>
 
       <div
         ref={menuRef}
-        className="hidden group-hover:flex items-center gap-1 shrink-0"
+        className="flex lg:hidden lg:group-hover:flex items-center gap-1 shrink-0"
       >
         {isAdmin && (
           <button

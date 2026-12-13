@@ -16,6 +16,7 @@ import {
   Plus,
 } from "lucide-react";
 import { getShippingRatePerKg } from "@/lib/tariffs";
+import { calcOlxNetPrice } from "@/lib/product-finance";
 import { AiKeysModal } from "@/components/settings/AiKeysModal";
 
 interface QueuedScreenshot {
@@ -99,14 +100,14 @@ async function cropProductImage(
       ymax - ymin >= 120 &&
       xmax - xmin >= 120
     ) {
-      sx = Math.round((xmin / 1000) * w);
-      sy = Math.round((ymin / 1000) * h);
-      sw = Math.round(((xmax - xmin) / 1000) * w);
-      sh = Math.round(((ymax - ymin) / 1000) * h);
+      sx = Math.max(0, Math.min(w - 1, Math.round((xmin / 1000) * w)));
+      sy = Math.max(0, Math.min(h - 1, Math.round((ymin / 1000) * h)));
+      sw = Math.max(1, Math.min(w - sx, Math.round(((xmax - xmin) / 1000) * w)));
+      sh = Math.max(1, Math.min(h - sy, Math.round(((ymax - ymin) / 1000) * h)));
     }
   } else if (h > w * 1.5) {
-    sy = Math.round(h * 0.0625);
-    sh = Math.round(h * 0.4555);
+    sy = Math.min(h - 1, Math.round(h * 0.0625));
+    sh = Math.max(1, Math.min(h - sy, Math.round(h * 0.4555)));
   }
 
   const canvas = document.createElement("canvas");
@@ -136,6 +137,12 @@ export function AiImportClient({
   const [targetFolderId, setTargetFolderId] = useState<string>(
     initialFolderId || initialFolders[0]?.id || "",
   );
+
+  useEffect(() => {
+    if (!targetFolderId && initialFolders.length > 0) {
+      setTargetFolderId(initialFolderId || initialFolders[0].id);
+    }
+  }, [initialFolders, initialFolderId, targetFolderId]);
   const [shippingChoice, setShippingChoice] = useState<ShippingChoice>("auto");
   const [weightBuffer, setWeightBuffer] = useState<string>("100");
   const [markup, setMarkup] = useState<string>("1.8");
@@ -174,7 +181,7 @@ export function AiImportClient({
         ? Math.round((costUA + shippingUA) * markupNum)
         : 0;
     const netPrice =
-      priceInUA > 0 ? parseFloat((priceInUA * 0.97 - 30).toFixed(2)) : 0;
+      priceInUA > 0 ? parseFloat(calcOlxNetPrice(priceInUA).toFixed(2)) : 0;
     return { shippingUA, priceInUA, netPrice };
   };
 
@@ -253,7 +260,10 @@ export function AiImportClient({
           images: encodedImages,
           instructions,
           shippingChoice,
-          weightBufferGrams: parseInt(weightBuffer, 10) || 100,
+          weightBufferGrams: (() => {
+            const parsedBuf = parseInt(weightBuffer, 10);
+            return Number.isNaN(parsedBuf) ? 100 : Math.max(0, parsedBuf);
+          })(),
         }),
       });
 
@@ -392,7 +402,7 @@ export function AiImportClient({
             const pua = Number(value) || 0;
             updated.priceInUA = pua;
             updated.netPrice =
-              pua > 0 ? parseFloat((pua * 0.97 - 30).toFixed(2)) : 0;
+              pua > 0 ? parseFloat(calcOlxNetPrice(pua).toFixed(2)) : 0;
             return updated;
           }
           const calc = computePrices(
@@ -435,7 +445,7 @@ export function AiImportClient({
               netPrice: v.netPrice || null,
               weight: v.weight || null,
               purchasedCount: 1,
-              sellsCount: vIdx === 0 && prod.sellsCount ? prod.sellsCount : null,
+              sellsCount: null,
               shippingUA: v.shippingUA || null,
               rateCNY,
               rateUSD,

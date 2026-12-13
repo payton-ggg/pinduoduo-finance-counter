@@ -89,6 +89,7 @@ export type DashboardProductInput = {
   sellsCount?: number | null;
   folderId?: string | null;
   folderName?: string | null;
+  folderIsPersonal?: boolean;
   variantsList?: FinanceVariantInput[];
 };
 
@@ -155,7 +156,7 @@ export function calcOlxNetPrice(
   const gross = Number(priceInUA) || 0;
   if (gross <= 0) return 0;
   const flat = commissionFlat ?? 30;
-  return Math.round((gross * 0.97 - flat) * 100) / 100;
+  return Math.max(0, Math.round((gross * 0.97 - flat) * 100) / 100);
 }
 
 /**
@@ -357,6 +358,7 @@ export function calcDashboardSummary(
   folderColorLookup?: Map<string, string>,
 ): DashboardSummary {
   let totalSpent = 0;
+  let resaleSpent = 0;
   let totalIncome = 0;
   let totalProjectedRevenue = 0;
   let totalSoldUnits = 0;
@@ -366,37 +368,41 @@ export function calcDashboardSummary(
   const folderMap = new Map<string, { name: string; count: number }>();
 
   for (const p of products) {
-    totalSpent += Number(p.spent) || 0;
+    const spent = Number(p.spent) || 0;
+    totalSpent += spent;
     totalIncome += Number(p.income) || 0;
     totalSoldUnits += Number(p.sellsCount) || 0;
     totalPurchasedUnits += Number(p.totalPurchased) || 0;
 
-    if (p.variantsList && p.variantsList.length > 0) {
-      const included = p.variantsList.filter((v) => v.isIncluded !== false);
-      let hasSalePrice = false;
-      for (const v of included) {
-        const net =
-          v.netPrice !== undefined && v.netPrice !== null && Number(v.netPrice) > 0
-            ? Number(v.netPrice)
-            : calcOlxNetPrice(v.priceInUA, v.commissionFlat);
-        if ((Number(v.priceInUA) || 0) > 0 || net > 0) {
-          hasSalePrice = true;
+    if (!p.folderIsPersonal) {
+      resaleSpent += spent;
+      if (p.variantsList && p.variantsList.length > 0) {
+        const included = p.variantsList.filter((v) => v.isIncluded !== false);
+        let hasSalePrice = false;
+        for (const v of included) {
+          const net =
+            v.netPrice !== undefined && v.netPrice !== null && Number(v.netPrice) > 0
+              ? Number(v.netPrice)
+              : calcOlxNetPrice(v.priceInUA, v.commissionFlat);
+          if ((Number(v.priceInUA) || 0) > 0 || net > 0) {
+            hasSalePrice = true;
+          }
+          const qty = Number(v.purchasedCount ?? p.totalPurchased) || 0;
+          totalProjectedRevenue += qty * net;
         }
-        const qty = Number(v.purchasedCount ?? p.totalPurchased) || 0;
-        totalProjectedRevenue += qty * net;
+        if (!hasSalePrice) {
+          noPriceCount += 1;
+        }
+      } else {
+        const net =
+          p.netPrice !== undefined && p.netPrice !== null && Number(p.netPrice) > 0
+            ? Number(p.netPrice)
+            : calcOlxNetPrice(p.priceInUA, 30);
+        if (!((Number(p.priceInUA) || 0) > 0 || net > 0)) {
+          noPriceCount += 1;
+        }
+        totalProjectedRevenue += (Number(p.totalPurchased) || 0) * net;
       }
-      if (!hasSalePrice) {
-        noPriceCount += 1;
-      }
-    } else {
-      const net =
-        p.netPrice !== undefined && p.netPrice !== null && Number(p.netPrice) > 0
-          ? Number(p.netPrice)
-          : calcOlxNetPrice(p.priceInUA, 30);
-      if (!((Number(p.priceInUA) || 0) > 0 || net > 0)) {
-        noPriceCount += 1;
-      }
-      totalProjectedRevenue += (Number(p.totalPurchased) || 0) * net;
     }
 
     const fId = p.folderId || "unassigned";
@@ -409,12 +415,12 @@ export function calcDashboardSummary(
     }
   }
 
-  const totalProjectedProfit = totalProjectedRevenue - totalSpent;
+  const totalProjectedProfit = totalProjectedRevenue - resaleSpent;
   const actualProfit = Math.max(0, totalIncome - totalSpent);
   const paybackPercent =
     totalSpent > 0 ? Math.min(100, Math.max(0, (totalIncome / totalSpent) * 100)) : 0;
   const projectedRoi =
-    totalSpent > 0 ? (totalProjectedProfit / totalSpent) * 100 : 0;
+    resaleSpent > 0 ? (totalProjectedProfit / resaleSpent) * 100 : 0;
 
   const totalCount = products.length;
   const folderDistribution: FolderDistributionItem[] = Array.from(

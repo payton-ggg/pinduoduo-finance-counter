@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Check, Image as ImageIcon, Layers, MoreHorizontal, Plus, Copy, Archive, Trash2, PackageOpen, User } from "lucide-react";
 import { computeCardDisplay, type ProductUI } from "./ProductCard";
@@ -31,6 +31,18 @@ export const ProductListItem = memo(function ProductListItem({
 }: ProductListItemProps) {
   const [imgError, setImgError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [menuOpen]);
 
   const d = computeCardDisplay(product, globalRate);
   const dotColor = folderColor || getFolderColor(product.folderId);
@@ -183,7 +195,7 @@ export const ProductListItem = memo(function ProductListItem({
       </div>
 
       {/* Quick sale + More */}
-      <div className="flex items-center gap-1.5 shrink-0 relative">
+      <div className="flex items-center gap-1.5 shrink-0 relative" ref={menuRef}>
         <button
           type="button"
           onClick={(e) => {

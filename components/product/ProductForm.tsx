@@ -217,10 +217,6 @@ export default function ProductForm({
           setValue("variants.0.pddSearchQuery", parsed.pddSearchQuery, {
             shouldDirty: true,
           });
-        if (parsed.sellsCount)
-          setValue("variants.0.sellsCount", Number(parsed.sellsCount), {
-            shouldDirty: true,
-          });
         setAiSuccessMessage(
           parsed.warning ||
             "Скриншот успешно распознан! Фото обрезано и добавлено, все параметры и цены рассчитаны.",
@@ -519,10 +515,6 @@ export default function ProductForm({
           setValue("variants.0.pddSearchQuery", p.pddSearchQuery, {
             shouldDirty: true,
           });
-        if (p.sellsCount)
-          setValue("variants.0.sellsCount", Number(p.sellsCount), {
-            shouldDirty: true,
-          });
 
         if (p.warning) {
           setAiSuccessMessage(p.warning);
@@ -668,7 +660,10 @@ export default function ProductForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error("Failed to create product");
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || "Failed to create product");
+        }
         const data = await res.json();
 
         if (Array.isArray(values.incomes)) {
@@ -707,7 +702,7 @@ export default function ProductForm({
       if (!id) reset();
     } catch (err) {
       console.error(err);
-      alert("Error saving product");
+      alert(err instanceof Error ? err.message : "Error saving product");
     }
   };
 

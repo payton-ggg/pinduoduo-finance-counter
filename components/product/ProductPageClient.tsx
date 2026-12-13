@@ -129,6 +129,8 @@ export function ProductPageClient({
         .map((img: any) => (typeof img === "string" ? img : (img?.url ?? "")))
         .filter(Boolean)
     : [];
+  const safeActiveImage = images[activeImage] ? activeImage : 0;
+  const isPersonalFolder = Boolean(localProduct?.folder?.isPersonal);
 
   const variants: any[] = Array.isArray(localProduct?.variants)
     ? localProduct.variants
@@ -314,16 +316,22 @@ export function ProductPageClient({
 
   const handleDeleteIncome = async (incomeId: string) => {
     if (!confirm("Удалить запись о продаже?")) return;
-    const res = await fetch("/api/incomes", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: incomeId }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch("/api/incomes", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: incomeId }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Не удалось удалить запись");
+      }
       setLocalProduct((prev: any) => ({
         ...prev,
         incomes: (prev.incomes || []).filter((i: any) => i.id !== incomeId),
       }));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Ошибка при удалении продажи");
     }
   };
 
@@ -612,9 +620,9 @@ export function ProductPageClient({
                       "linear-gradient(135deg, var(--surface-3) 0%, var(--surface) 85%)",
                   }}
                 >
-                  {images[activeImage] ? (
+                  {images[safeActiveImage] ? (
                     <Image
-                      src={images[activeImage]}
+                      src={images[safeActiveImage]}
                       alt={localProduct?.name || "Товар"}
                       fill
                       sizes="340px"
@@ -632,7 +640,7 @@ export function ProductPageClient({
                       type="button"
                       onClick={() => setActiveImage(idx)}
                       className={`relative h-[62px] w-[77px] rounded-[10px] overflow-hidden border transition-all cursor-pointer bg-[var(--surface-2)] ${
-                        idx === activeImage
+                        idx === safeActiveImage
                           ? "border-2 border-[var(--primary)]"
                           : "border-[var(--border-subtle)] opacity-70 hover:opacity-100"
                       }`}
@@ -654,6 +662,7 @@ export function ProductPageClient({
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
+                      e.target.value = "";
                       if (file) handlePhotoUpload(file);
                     }}
                   />
@@ -763,7 +772,9 @@ export function ProductPageClient({
                     </div>
 
                     <div className="rounded-[10px] bg-[var(--surface-2)] px-3 py-2.5 text-[12px] text-[var(--muted-fg)]">
-                      {payback.remainingToBreakEven > 0 ? (
+                      {isPersonalFolder ? (
+                        <span>Личный товар — для себя, окупаемость не отслеживается</span>
+                      ) : payback.remainingToBreakEven > 0 ? (
                         <>
                           До нуля осталось{" "}
                           <span className="font-mono-num text-foreground font-medium">
@@ -794,38 +805,48 @@ export function ProductPageClient({
                         <TrendingUp className="size-[15px]" />
                         Прогноз прибыли
                       </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full font-mono-num text-[11px] font-medium ${
-                          totals.roi >= 0
-                            ? "bg-[var(--success)]/15 text-[var(--success)]"
-                            : "bg-[var(--warning)]/15 text-[var(--warning)]"
-                        }`}
-                      >
-                        ROI {totals.roi >= 0 ? "+" : ""}
-                        {totals.roi.toLocaleString("ru-RU", {
-                          minimumFractionDigits: 1,
-                          maximumFractionDigits: 1,
-                        })}
-                        %
-                      </span>
+                      {isPersonalFolder ? (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--primary)]/15 text-[var(--primary)]">
+                          Для себя
+                        </span>
+                      ) : (
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-mono-num text-[11px] font-medium ${
+                            totals.roi >= 0
+                              ? "bg-[var(--success)]/15 text-[var(--success)]"
+                              : "bg-[var(--warning)]/15 text-[var(--warning)]"
+                          }`}
+                        >
+                          ROI {totals.roi >= 0 ? "+" : ""}
+                          {totals.roi.toLocaleString("ru-RU", {
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 1,
+                          })}
+                          %
+                        </span>
+                      )}
                     </div>
 
                     <p
                       className={`font-mono-num text-[28px] font-semibold leading-none ${
-                        totals.potentialProfit >= 0
-                          ? "text-[var(--success)]"
-                          : "text-[var(--warning)]"
+                        isPersonalFolder
+                          ? "text-[var(--muted-fg)]"
+                          : totals.potentialProfit >= 0
+                            ? "text-[var(--success)]"
+                            : "text-[var(--warning)]"
                       }`}
                     >
-                      {formatUAH(totals.potentialProfit, 2, true)}
+                      {isPersonalFolder ? "—" : formatUAH(totals.potentialProfit, 2, true)}
                     </p>
 
                     <p className="text-[12px] text-[var(--subtle-fg)]">
-                      {totals.avgGrossPrice > 0
-                        ? `если продать все ${totals.totalPurchased} шт по ${formatUAH(
-                            Math.round(totals.avgGrossPrice),
-                          )} (${formatUAH(Math.round(totals.avgNetPrice))} чистыми)`
-                        : "Укажите цену продажи в версии, чтобы рассчитать прогноз"}
+                      {isPersonalFolder
+                        ? "Личная папка — перепродажа не планируется"
+                        : totals.avgGrossPrice > 0
+                          ? `если продать все ${totals.totalPurchased} шт по ${formatUAH(
+                              Math.round(totals.avgGrossPrice),
+                            )} (${formatUAH(Math.round(totals.avgNetPrice))} чистыми)`
+                          : "Укажите цену продажи в версии, чтобы рассчитать прогноз"}
                     </p>
                   </div>
                 </div>

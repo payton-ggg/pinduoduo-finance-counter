@@ -150,6 +150,16 @@ export function DashboardClient({
     });
   }, []);
 
+  const setViewParam = useCallback((isProductsView: boolean) => {
+    setCatalogOnlyMode(isProductsView);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (isProductsView) url.searchParams.set("view", "products");
+      else url.searchParams.delete("view");
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  }, []);
+
   const updateFolderId = useCallback((id: string | null) => {
     setSelectedFolderId(id);
     if (typeof window !== "undefined") {
@@ -157,7 +167,6 @@ export function DashboardClient({
       if (id === null) url.searchParams.delete("folderId");
       else url.searchParams.set("folderId", id);
       window.history.replaceState(null, "", url.pathname + url.search);
-      sessionStorage.setItem("selectedFolderId", id === null ? "null" : id);
     }
   }, []);
 
@@ -165,49 +174,8 @@ export function DashboardClient({
     setActiveTab(tab);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("activeTab", tab);
-      window.history.replaceState(null, "", url.pathname + url.search);
-      sessionStorage.setItem("activeTab", tab);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    let folderId = params.get("folderId");
-    let tab = params.get("activeTab") as "active" | "archive" | null;
-    let updated = false;
-
-    if (!folderId) {
-      const savedFolder = sessionStorage.getItem("selectedFolderId");
-      if (savedFolder && savedFolder !== "null") {
-        folderId = savedFolder;
-        setSelectedFolderId(folderId);
-        updated = true;
-      }
-    } else {
-      sessionStorage.setItem("selectedFolderId", folderId);
-    }
-
-    if (!tab) {
-      const savedTab = sessionStorage.getItem("activeTab") as
-        | "active"
-        | "archive"
-        | null;
-      if (savedTab === "active" || savedTab === "archive") {
-        tab = savedTab;
-        setActiveTab(tab);
-        updated = true;
-      }
-    } else {
-      sessionStorage.setItem("activeTab", tab);
-    }
-
-    if (updated) {
-      const url = new URL(window.location.href);
-      if (folderId) url.searchParams.set("folderId", folderId);
-      else url.searchParams.delete("folderId");
-      if (tab) url.searchParams.set("activeTab", tab);
+      if (tab === "active") url.searchParams.delete("activeTab");
+      else url.searchParams.set("activeTab", tab);
       window.history.replaceState(null, "", url.pathname + url.search);
     }
   }, []);
@@ -253,12 +221,23 @@ export function DashboardClient({
     [folders],
   );
 
+  const personalFolderIds = useMemo(
+    () => new Set(folders.filter((f) => f.isPersonal).map((f) => f.id)),
+    [folders],
+  );
+
   const visibleScopeProducts = useMemo(() => {
-    if (!hideLockedFolders) return products;
-    return products.filter(
-      (p) => !p.folderId || !lockedFolderIds.has(p.folderId),
-    );
-  }, [products, hideLockedFolders, lockedFolderIds]);
+    const base = hideLockedFolders
+      ? products.filter((p) => !p.folderId || !lockedFolderIds.has(p.folderId))
+      : products;
+    if (folders.length === 0) return base;
+    return base.map((p) => {
+      const isPersonal = Boolean(p.folderId && personalFolderIds.has(p.folderId));
+      return p.folderIsPersonal === isPersonal
+        ? p
+        : { ...p, folderIsPersonal: isPersonal };
+    });
+  }, [products, hideLockedFolders, lockedFolderIds, folders.length, personalFolderIds]);
 
   const activeProductsList = useMemo(
     () => visibleScopeProducts.filter((p) => !p.archive),
@@ -312,21 +291,10 @@ export function DashboardClient({
     visibleFolders,
   ]);
 
-  const personalFolderIds = useMemo(
-    () => new Set(folders.filter((f) => f.isPersonal).map((f) => f.id)),
-    [folders],
+  const sortedProducts = useMemo(
+    () => sortProducts(filteredProducts, sortBy, sortDirection, globalRate),
+    [filteredProducts, sortBy, sortDirection, globalRate],
   );
-
-  const sortedProducts = useMemo(() => {
-    const sorted = sortProducts(filteredProducts, sortBy, sortDirection, globalRate);
-    if (folders.length === 0) return sorted;
-    return sorted.map((p) => {
-      const isPersonal = Boolean(p.folderId && personalFolderIds.has(p.folderId));
-      return p.folderIsPersonal === isPersonal
-        ? p
-        : { ...p, folderIsPersonal: isPersonal };
-    });
-  }, [filteredProducts, sortBy, sortDirection, globalRate, folders.length, personalFolderIds]);
 
   // If user checked specific cards, scope KPI to selection; otherwise compute over all filtered products
   const summaryProducts = useMemo(() => {
@@ -604,13 +572,13 @@ export function DashboardClient({
 
   const handleSidebarSection = (section: SidebarNavSection) => {
     if (section === "overview") {
-      setCatalogOnlyMode(false);
+      setViewParam(false);
       updateActiveTab("active");
     } else if (section === "products") {
-      setCatalogOnlyMode(true);
+      setViewParam(true);
       updateActiveTab("active");
     } else if (section === "archive") {
-      setCatalogOnlyMode(false);
+      setViewParam(false);
       updateActiveTab("archive");
     } else if (section === "olx") {
       router.push("/olx");
