@@ -1,9 +1,6 @@
-/**
- * Проигрывает приятный звуковой сигнал нового сообщения через Web Audio API
- */
 export function playNotificationSound() {
   if (typeof window === "undefined") return;
-
+  
   try {
     const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContext) return;
@@ -28,7 +25,6 @@ export function playNotificationSound() {
     osc1.start(ctx.currentTime);
     osc1.stop(ctx.currentTime + 0.25);
 
-    // Второй тон (финальный звонкий акцент)
     const osc2 = ctx.createOscillator();
     const gain2 = ctx.createGain();
 
