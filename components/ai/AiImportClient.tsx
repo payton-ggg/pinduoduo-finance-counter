@@ -14,6 +14,8 @@ import {
   Clipboard,
   ArrowRight,
   Plus,
+  Clock,
+  ExternalLink,
 } from "lucide-react";
 import { getShippingRatePerKg } from "@/lib/tariffs";
 import { AiKeysModal } from "@/components/settings/AiKeysModal";
@@ -49,6 +51,18 @@ interface AiImportClientProps {
   initialFolders: { id: string; name: string }[];
   initialFolderId: string | null;
   rates: { cny: number; usd: number };
+}
+
+interface BgJob {
+  id: string;
+  status: "pending" | "processing" | "done" | "error";
+  folderId: string;
+  folderName: string;
+  totalImages: number;
+  createdCount: number;
+  provider?: string | null;
+  errorMessage?: string | null;
+  createdAt: string;
 }
 
 type ShippingChoice = "auto" | "air" | "sea";
@@ -143,16 +157,43 @@ export function AiImportClient({
   const [instructions, setInstructions] = useState<string>("");
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isStartingBg, setIsStartingBg] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [statusText, setStatusText] = useState<string>("");
+  const [bgSuccessMsg, setBgSuccessMsg] = useState<string | null>(null);
   const [providerUsed, setProviderUsed] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsKeyConfig, setNeedsKeyConfig] = useState(false);
   const [aiKeysOpen, setAiKeysOpen] = useState(false);
+  const [jobs, setJobs] = useState<BgJob[]>([]);
 
   const [reviewedProducts, setReviewedProducts] = useState<ReviewedProduct[]>(
     [],
   );
+
+  const loadJobs = async () => {
+    try {
+      const res = await fetch("/api/ai/jobs");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.jobs)) {
+        setJobs(data.jobs);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    loadJobs();
+  }, []);
+
+  useEffect(() => {
+    const hasActive = jobs.some(
+      (j) => j.status === "pending" || j.status === "processing",
+    );
+    if (!hasActive) return;
+    const timer = setInterval(loadJobs, 3000);
+    return () => clearInterval(timer);
+  }, [jobs]);
 
   const rateCNY = rates.cny || 6.8;
   const rateUSD = rates.usd || 45.4;
@@ -223,6 +264,92 @@ export function AiImportClient({
       if (item) URL.revokeObjectURL(item.previewUrl);
       return prev.filter((q) => q.id !== id);
     });
+  };
+
+  const handleStartBackgroundJob = async () => {
+    if (queue.length === 0) {
+      setError("Сначала добавьте хотя бы один скриншот.");
+      return;
+    }
+    if (!targetFolderId) {
+      setError("Выберите папку для сохранения товаров.");
+      return;
+    }
+
+    setIsStartingBg(true);
+    setError(null);
+    setBgSuccessMsg(null);
+    setNeedsKeyConfig(false);
+
+    try {
+      setStatusText(`Загружаем ${queue.length} фото для фона…`);
+      const uploadedImages = await Promise.all(
+        queue.map(async (item, idx) => {
+          const formData = new FormData();
+          formData.append("file", item.file);
+          const upRes = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const upData = await upRes.json().catch(() => ({}));
+          if (!upRes.ok) {
+            throw new Error(upData.error || `Ошибка загрузки фото #${idx + 1}`);
+          }
+          return {
+            index: idx + 1,
+            url: upData.secure_url || upData.url,
+            note: item.note,
+          };
+        }),
+      );
+
+      setStatusText("Запускаем фоновую обработку…");
+      const res = await fetch("/api/ai/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          folderId: targetFolderId,
+          instructions,
+          shippingChoice,
+          weightBufferGrams: parseInt(weightBuffer, 10) || 100,
+          markup: markupNum,
+          autoCrop,
+          images: uploadedImages,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (
+          data.code === "NO_API_KEY" ||
+          res.status === 401 ||
+          res.status === 403 ||
+          res.status === 422
+        ) {
+          setNeedsKeyConfig(true);
+        }
+        throw new Error(data.error || `Ошибка запуска задачи (HTTP ${res.status})`);
+      }
+
+      if (data.job) {
+        setJobs((prev) => [data.job, ...prev]);
+      } else {
+        loadJobs();
+      }
+
+      queue.forEach((q) => URL.revokeObjectURL(q.previewUrl));
+      setQueue([]);
+      setInstructions("");
+      setBgSuccessMsg(
+        "Задача запущена в фоне! Можно закрывать или уходить со страницы — товары появятся в папке автоматически.",
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Не удалось запустить фоновую задачу",
+      );
+    } finally {
+      setIsStartingBg(false);
+      setStatusText("");
+    }
   };
 
   const handleAnalyze = async () => {
@@ -723,24 +850,49 @@ export function AiImportClient({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAnalyze}
-            disabled={isAnalyzing || isSaving || queue.length === 0}
-            className="w-full py-2.5 px-4 rounded-[9px] bg-[var(--primary)] hover:opacity-90 text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-opacity"
-          >
-            {isAnalyzing ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {statusText || "Анализируем…"}
-              </>
-            ) : (
-              <>
-                <Sparkles className="size-4" />
-                Распознать с AI ({queue.length})
-              </>
-            )}
-          </button>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={handleStartBackgroundJob}
+              disabled={isStartingBg || isAnalyzing || isSaving || queue.length === 0}
+              className="w-full py-2.5 px-4 rounded-[9px] bg-[var(--primary)] hover:opacity-90 text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-opacity"
+            >
+              {isStartingBg ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {statusText || "Запускаем…"}
+                </>
+              ) : (
+                <>
+                  <Sparkles className="size-4" />
+                  Запустить в фоне ({queue.length})
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleAnalyze}
+              disabled={isAnalyzing || isStartingBg || isSaving || queue.length === 0}
+              className="w-full py-2 px-4 rounded-[9px] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border-subtle)] text-[12px] font-medium text-foreground disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-colors"
+            >
+              {isAnalyzing ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  {statusText || "Анализируем…"}
+                </>
+              ) : (
+                "Сначала проверить и отредактировать вручную"
+              )}
+            </button>
+          </div>
+
+          {bgSuccessMsg && (
+            <div className="flex items-start gap-2 text-[12px] text-[var(--success)] bg-[var(--success)]/10 border border-[var(--success)]/25 rounded-[9px] px-3 py-2.5">
+              <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
+              <span>{bgSuccessMsg}</span>
+            </div>
+          )}
 
           {error && (
             <div className="space-y-2 text-[12px] text-destructive bg-destructive/10 border border-destructive/25 rounded-[9px] px-3 py-2.5">
@@ -762,6 +914,84 @@ export function AiImportClient({
           )}
         </div>
       </div>
+
+      {/* Background Jobs History */}
+      {jobs.length > 0 && (
+        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="size-4 text-[var(--primary)]" />
+              <h2 className="text-[14px] font-semibold text-foreground">
+                Фоновые задачи ({jobs.length})
+              </h2>
+            </div>
+            {jobs.some((j) => j.status === "done" || j.status === "error") && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch("/api/ai/jobs", {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({}),
+                  });
+                  loadJobs();
+                }}
+                className="text-[12px] text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+              >
+                Очистить завершённые
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            {jobs.map((job) => (
+              <div
+                key={job.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[12px]"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {(job.status === "pending" || job.status === "processing") && (
+                    <Loader2 className="size-4 animate-spin text-[var(--primary)] shrink-0" />
+                  )}
+                  {job.status === "done" && (
+                    <CheckCircle2 className="size-4 text-[var(--success)] shrink-0" />
+                  )}
+                  {job.status === "error" && (
+                    <AlertCircle className="size-4 text-destructive shrink-0" />
+                  )}
+
+                  <div className="min-w-0">
+                    <p className="font-medium text-foreground truncate">
+                      {job.status === "pending" && "В очереди…"}
+                      {job.status === "processing" &&
+                        `AI обрабатывает ${job.totalImages} фото…`}
+                      {job.status === "done" &&
+                        `Готово: создано ${job.createdCount} товаров из ${job.totalImages} фото`}
+                      {job.status === "error" &&
+                        (job.errorMessage || "Ошибка обработки")}
+                    </p>
+                    <p className="text-[11px] text-[var(--subtle-fg)] truncate">
+                      Папка: {job.folderName}
+                      {job.provider ? ` · ${job.provider}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                {job.status === "done" && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/?folderId=${job.folderId}`)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[11px] font-medium text-foreground cursor-pointer shrink-0"
+                  >
+                    Открыть папку
+                    <ExternalLink className="size-3" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Reviewed Products */}
       {reviewedProducts.length > 0 && (

@@ -157,3 +157,22 @@ model AppSettings {
   openrouterApiKey String?
   updatedAt        DateTime @updatedAt
 }
+
+model AiImportJob {
+  id                String   @id @default(uuid())
+  status            String   @default("pending")
+  folderId          String
+  instructions      String?
+  shippingChoice    String   @default("auto")
+  weightBufferGrams Int      @default(100)
+  markup            Float    @default(1.8)
+  autoCrop          Boolean  @default(true)
+  inputImages       Json
+  totalImages       Int      @default(0)
+  createdCount      Int      @default(0)
+  createdProductIds String[] @default([])
+  provider          String?
+  errorMessage      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
