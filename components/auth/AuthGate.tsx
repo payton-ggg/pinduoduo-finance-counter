@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LoginScreen } from "@/components/auth/LoginScreen";
 import Loading from "@/app/loading";
 
@@ -9,6 +10,7 @@ interface AuthGateProps {
 }
 
 export function AuthGate({ children }: AuthGateProps) {
+  const router = useRouter();
   // null = loading, false = not authed, true = authed
   const [authed, setAuthed] = useState<boolean | null>(null);
 
@@ -41,7 +43,14 @@ export function AuthGate({ children }: AuthGateProps) {
   }
 
   if (!authed) {
-    return <LoginScreen onSuccess={() => setAuthed(true)} />;
+    return (
+      <LoginScreen
+        onSuccess={() => {
+          setAuthed(true);
+          router.refresh();
+        }}
+      />
+    );
   }
 
   return <>{children}</>;

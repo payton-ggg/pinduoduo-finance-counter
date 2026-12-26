@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { getShippingRatePerKg } from "@/lib/tariffs";
+import { calcOlxNetPrice } from "@/lib/product-finance";
 import { AiKeysModal } from "@/components/settings/AiKeysModal";
 
 interface ScreenshotImportModalProps {
@@ -68,15 +69,15 @@ async function cropProductImage(
       ymax - ymin >= 120 &&
       xmax - xmin >= 120
     ) {
-      sx = Math.round((xmin / 1000) * w);
-      sy = Math.round((ymin / 1000) * h);
-      sw = Math.round(((xmax - xmin) / 1000) * w);
-      sh = Math.round(((ymax - ymin) / 1000) * h);
+      sx = Math.max(0, Math.min(w - 1, Math.round((xmin / 1000) * w)));
+      sy = Math.max(0, Math.min(h - 1, Math.round((ymin / 1000) * h)));
+      sw = Math.max(1, Math.min(w - sx, Math.round(((xmax - xmin) / 1000) * w)));
+      sh = Math.max(1, Math.min(h - sy, Math.round(((ymax - ymin) / 1000) * h)));
     }
   } else if (h > w * 1.5) {
     // Fallback crop for standard Pinduoduo mobile screenshot
-    sy = Math.round(h * 0.0625);
-    sh = Math.round(h * 0.4555);
+    sy = Math.min(h - 1, Math.round(h * 0.0625));
+    sh = Math.max(1, Math.min(h - sy, Math.round(h * 0.4555)));
   }
 
   const canvas = document.createElement("canvas");
@@ -233,7 +234,7 @@ export function ScreenshotImportModal({
             : 0;
         const netPrice =
           priceInUA > 0
-            ? parseFloat((priceInUA * 0.97 - 30).toFixed(2))
+            ? parseFloat(calcOlxNetPrice(priceInUA).toFixed(2))
             : 0;
 
         const enriched = {
@@ -269,7 +270,7 @@ export function ScreenshotImportModal({
                   netPrice: enriched.netPrice ?? null,
                   weight: enriched.weight ?? null,
                   purchasedCount: 1,
-                  sellsCount: enriched.sellsCount || null,
+                  sellsCount: null,
                   shippingUA: enriched.shippingUA ?? null,
                   rateCNY,
                   rateUSD,
@@ -479,6 +480,7 @@ export function ScreenshotImportModal({
               className="hidden"
               onChange={(e) => {
                 const selected = Array.from(e.target.files || []);
+                e.target.value = "";
                 if (selected.length > 0) processFiles(selected);
               }}
             />

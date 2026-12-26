@@ -36,6 +36,7 @@ export function Summary({
 
     const available = products
       .filter((p) => {
+        if (p.folderIsPersonal) return false;
         const net =
           p.netPrice && p.netPrice > 0
             ? p.netPrice

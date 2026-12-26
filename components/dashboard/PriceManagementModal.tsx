@@ -116,7 +116,7 @@ export function PriceManagementModal({
 	): number | null => {
 		if (sellPrice === null || sellPrice === undefined || sellPrice <= 0)
 			return null;
-		return Math.round((sellPrice * 0.97 - flatCommission) * 100) / 100;
+		return Math.max(0, Math.round((sellPrice * 0.97 - flatCommission) * 100) / 100);
 	};
 
 	// Get current variant values (draft or original)
@@ -302,6 +302,7 @@ export function PriceManagementModal({
 	// Total summary of all items in modal
 	const globalModalStats = useMemo(() => {
 		let totalInvested = 0;
+		let resaleInvested = 0;
 		let totalProjectedRev = 0;
 		let totalUnits = 0;
 		let totalSold = 0;
@@ -315,13 +316,16 @@ export function PriceManagementModal({
 			variants.forEach((v) => {
 				const d = getVariantData(v, p);
 				totalInvested += d.totalSpent;
-				totalProjectedRev += d.totalProjectedRevenue;
+				if (!p.folderIsPersonal) {
+					resaleInvested += d.totalSpent;
+					totalProjectedRev += d.totalProjectedRevenue;
+				}
 				totalUnits += d.purchasedCount;
 				totalSold += d.sellsCount;
 			});
 		});
 
-		const totalProjectedMargin = totalProjectedRev - totalInvested;
+		const totalProjectedMargin = totalProjectedRev - resaleInvested;
 
 		return {
 			totalInvested,
