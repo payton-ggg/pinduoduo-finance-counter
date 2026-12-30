@@ -17,6 +17,7 @@ const TENANT_DDL_STATEMENTS: string[] = [
     "images" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "pinduoduoUrl" TEXT,
     "archive" INTEGER,
+    "section" TEXT,
     "folderId" TEXT NOT NULL,
     CONSTRAINT "Product_pkey" PRIMARY KEY ("id")
   );`,
@@ -152,6 +153,7 @@ const TENANT_DDL_STATEMENTS: string[] = [
   );`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "OlxThread_accountId_olxThreadId_key" ON "OlxThread"("accountId", "olxThreadId");`,
   `CREATE INDEX IF NOT EXISTS "OlxMessage_threadId_sentAt_idx" ON "OlxMessage"("threadId", "sentAt");`,
+  `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "section" TEXT;`,
   `DO $$ BEGIN ALTER TABLE "Product" ADD CONSTRAINT "Product_folderId_fkey" FOREIGN KEY ("folderId") REFERENCES "Folder"("id") ON DELETE RESTRICT ON UPDATE CASCADE; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
   `DO $$ BEGIN ALTER TABLE "Variant" ADD CONSTRAINT "Variant_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
   `DO $$ BEGIN ALTER TABLE "Expense" ADD CONSTRAINT "Expense_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,

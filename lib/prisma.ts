@@ -91,6 +91,24 @@ const TENANT_MODELS = new Set([
   "aiImportJob",
 ]);
 
+const ensuredSectionClients = new WeakMap<PrismaClient, Promise<void>>();
+
+async function ensureProductSectionColumn(client: PrismaClient): Promise<void> {
+  let pending = ensuredSectionClients.get(client);
+  if (!pending) {
+    pending = client
+      .$executeRawUnsafe(
+        `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "section" TEXT;`,
+      )
+      .then(() => {})
+      .catch(() => {
+        ensuredSectionClients.delete(client);
+      });
+    ensuredSectionClients.set(client, pending);
+  }
+  await pending;
+}
+
 export const prisma: PrismaClient = new Proxy(masterPrisma, {
   get(target, prop, receiver) {
     if (prop === "workspace") {
@@ -104,6 +122,9 @@ export const prisma: PrismaClient = new Proxy(masterPrisma, {
           get(_mTarget, method) {
             return async (...args: any[]) => {
               const client = await getActivePrisma();
+              if (prop === "product") {
+                await ensureProductSectionColumn(client);
+              }
               const delegate = (client as any)[prop];
               return delegate[method](...args);
             };

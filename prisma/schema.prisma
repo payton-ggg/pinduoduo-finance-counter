@@ -15,6 +15,7 @@ model Product {
   images       String[]
   pinduoduoUrl String?
   archive      Int?
+  section      String?
   folderId     String
   expenses     Expense[]
   incomes      Income[]
