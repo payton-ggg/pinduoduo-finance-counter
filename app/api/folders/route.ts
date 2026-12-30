@@ -64,11 +64,13 @@ export async function PUT(req: Request) {
     }
   }
 
-  await prisma.$transaction(
-    orderedIds.map((id: string, index: number) =>
-      prisma.folder.update({ where: { id }, data: { order: index } }),
-    ),
-  );
+  await prisma.$transaction(async (tx) => {
+    await Promise.all(
+      orderedIds.map((id: string, index: number) =>
+        tx.folder.update({ where: { id }, data: { order: index } }),
+      ),
+    );
+  });
   return NextResponse.json({ success: true });
 }
 

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getActivePrisma, masterPrisma } from "@/lib/prisma";
 
 export interface ResolvedAiKeys {
   geminiApiKey: string;
@@ -29,19 +29,25 @@ export async function getAiKeys(): Promise<ResolvedAiKeys> {
     openrouterApiKey: string | null;
   } | null = null;
 
+  let allowEnvFallback = true;
   try {
-    dbSettings = await prisma.appSettings.findUnique({
+    const db = await getActivePrisma();
+    allowEnvFallback = db === masterPrisma;
+    dbSettings = await db.appSettings.findUnique({
       where: { id: "default" },
     });
   } catch (err) {
     console.warn("[AI Keys] Failed to read AppSettings from DB:", err);
   }
 
-  const envGemini =
-    process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
-  const envIoNet = process.env.IO_NET || "";
-  const envOpenai = process.env.OPENAI_API_KEY || "";
-  const envOpenrouter = process.env.OPENROUTER_API_KEY || "";
+  const envGemini = allowEnvFallback
+    ? process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || ""
+    : "";
+  const envIoNet = allowEnvFallback ? process.env.IO_NET || "" : "";
+  const envOpenai = allowEnvFallback ? process.env.OPENAI_API_KEY || "" : "";
+  const envOpenrouter = allowEnvFallback
+    ? process.env.OPENROUTER_API_KEY || ""
+    : "";
 
   const geminiApiKey = (dbSettings?.geminiApiKey || envGemini).trim();
   const geminiModel = (dbSettings?.geminiModel || "").trim();

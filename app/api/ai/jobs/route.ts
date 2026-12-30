@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
-import { getAuthRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getAuthRole, getAuthSession } from "@/lib/auth";
+import { prisma, runWithWorkspacePrisma } from "@/lib/prisma";
 import { processAiImportJob } from "@/lib/ai-batch";
 import { getAiKeys } from "@/lib/ai-keys";
 
@@ -29,10 +29,12 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const role = await getAuthRole();
-  if (!role) {
+  const session = await getAuthSession();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const role = session.role;
+  const workspaceDatabaseUrl = session.workspace?.databaseUrl || null;
 
   try {
     const keys = await getAiKeys();
@@ -92,7 +94,11 @@ export async function POST(req: Request) {
     });
 
     // Run AI analysis & product creation in the background after response is sent
-    after(() => processAiImportJob(job.id));
+    after(() =>
+      runWithWorkspacePrisma(workspaceDatabaseUrl, () =>
+        processAiImportJob(job.id),
+      ),
+    );
 
     return NextResponse.json(
       {
