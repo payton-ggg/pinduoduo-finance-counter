@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthRole } from "@/lib/auth";
+import { normalizeSection } from "@/lib/sections";
 
 export async function GET(
   _req: NextRequest,
@@ -89,6 +90,8 @@ export async function PATCH(
         images: imagesUpdate,
         pinduoduoUrl: data.pinduoduoUrl,
         archive: data.archive,
+        section:
+          data.section !== undefined ? normalizeSection(data.section) : undefined,
         folderId: data.folderId !== undefined ? data.folderId : undefined,
       },
     });

@@ -39,6 +39,7 @@ export async function POST(req: Request) {
     const systemPrompt = `You are an AI assistant that extracts product information from user text and returns ONLY a valid JSON object.
 Extract these fields:
 - name (string) — product name in Russian
+- section (string) — one of: "shoes", "outerwear", "tshirts", "sweaters", "pants", "accessories" (обувь, верхняя одежда, футболки, кофты, штаны, аксессуары)
 - priceCNY (number) — purchase price in Chinese Yuan
 - priceInUA (number) — selling price in Ukrainian Hryvnia
 - weight (number) — weight in grams

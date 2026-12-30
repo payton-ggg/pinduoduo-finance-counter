@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { formatGeminiHttpError, getAiKeys } from "@/lib/ai-keys";
 import { getExchangeRates } from "@/lib/rates";
 import { getShippingRatePerKg } from "@/lib/tariffs";
+import { inferProductSection, normalizeSection } from "@/lib/sections";
 
 export interface BatchImageInput {
   index: number;
@@ -20,6 +21,7 @@ export interface AnalyzedVariant {
 
 export interface AnalyzedProduct {
   name: string;
+  section?: string | null;
   pddSearchQuery: string;
   sellsCount: number;
   imageIndices: number[];
@@ -58,6 +60,19 @@ const GEMINI_BATCH_SCHEMA = {
             type: "STRING",
             description:
               "Clean, attractive marketplace product title in Russian (concise, include brand/style/color).",
+          },
+          section: {
+            type: "STRING",
+            enum: [
+              "shoes",
+              "outerwear",
+              "tshirts",
+              "sweaters",
+              "pants",
+              "accessories",
+            ],
+            description:
+              "Product section: 'shoes' (обувь), 'outerwear' (верхняя одежда: куртки/пальто/жилетки/ветровки), 'tshirts' (футболки/майки/поло), 'sweaters' (кофты/худи/свитшоты/свитера/кардиганы/зипки), 'pants' (штаны/джинсы/брюки/шорты), or 'accessories' (аксессуары: сумки/кепки/шапки/ремни/очки/часы/носки).",
           },
           pddSearchQuery: {
             type: "STRING",
@@ -124,6 +139,7 @@ const GEMINI_BATCH_SCHEMA = {
         },
         required: [
           "name",
+          "section",
           "pddSearchQuery",
           "sellsCount",
           "imageIndices",
@@ -209,7 +225,8 @@ You will receive ${images.length} numbered screenshot(s) (#1 to #${images.length
 Your job is ONLY to extract structured product data into the JSON schema:
 1. By default, each screenshot is 1 product with 1 variant, UNLESS the user instructions explicitly ask to combine specific screenshots (e.g. "объедини 2 и 3 фото в один товар" -> create 1 product with imageIndices: [2, 3] and 2 variants).
 2. name: Clean, natural marketplace product title in Russian.
-3. priceCNY: Exact purchase price in Chinese Yuan (number from 首件 ¥ / 券后 ¥ / main ¥ tag).
+3. section: One of 'shoes', 'outerwear', 'tshirts', 'sweaters', 'pants', 'accessories'.
+4. priceCNY: Exact purchase price in Chinese Yuan (number from 首件 ¥ / 券后 ¥ / main ¥ tag).
 4. weight: Realistic product weight in GRAMS, ALREADY INCLUDING +${weightBufferGrams}g practical packaging margin. Reference weights:
    - T-shirt / thin longsleeve: ~260-350g
    - Knit sweater / cardigan: ~550-700g
@@ -521,9 +538,15 @@ export async function processAiImportJob(jobId: string): Promise<void> {
               },
             ];
 
+      const prodName = String(prod.name || `Товар #${pIdx + 1}`);
+      const resolvedSection =
+        normalizeSection(prod.section) ??
+        inferProductSection(prodName, prod.pddSearchQuery);
+
       const created = await prisma.product.create({
         data: {
-          name: String(prod.name || `Товар #${pIdx + 1}`),
+          name: prodName,
+          section: resolvedSection,
           images: imageUrls,
           folderId: job.folderId,
           variants: {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthRole } from "@/lib/auth";
+import { normalizeSection } from "@/lib/sections";
 
 export async function GET() {
   const role = await getAuthRole();
@@ -56,6 +57,7 @@ export async function POST(req: Request) {
       name: data.name,
       images,
       pinduoduoUrl: data.pinduoduoUrl,
+      section: normalizeSection(data.section),
       folderId: data.folderId,
       variants: {
         create: variants.length > 0

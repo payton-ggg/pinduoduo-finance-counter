@@ -51,6 +51,7 @@ export async function POST(req: Request) {
     const systemPrompt = `You are an AI specialized in analyzing e-commerce screenshots from Chinese platforms like Pinduoduo (拼多多).
 Extract the following information from the screenshot image:
 - name: Clean, natural marketplace product title in Russian (concise, descriptive, include brand/style/color if visible, e.g. "Джинсы JNWZ прямые винтажные тёмно-серые Clean Fit").
+- section: Product category key — MUST be one of: "shoes" (обувь), "outerwear" (верхняя одежда), "tshirts" (футболки), "sweaters" (кофты/худи/свитера), "pants" (штаны/джинсы/шорты), "accessories" (аксессуары/сумки/кепки/ремни/очки).
 - priceCNY: Purchase price in Chinese Yuan (numeric value from the active/promo price tag like 首件 ¥ or 券后 ¥ or main ¥ price).
 - weight: Realistic estimated product weight in GRAMS including +100g practical packaging margin (e.g. t-shirt/longsleeve: 300-350, knit sweater: 600-700, hoodie/zip-hoodie: 750-850, jeans: 700-800, jacket: 700-1150, sneakers: 1050-1250, bag/clutch: 500-700).
 - shippingType: Recommended shipping type ("sea" for heavy items >= 600g like jeans/hoodies/shoes, "air" for lighter items < 600g).
@@ -58,7 +59,7 @@ Extract the following information from the screenshot image:
 - sellsCount: Number of units sold if present (e.g. "已拼10万+件" -> 100000), otherwise 0.
 - cropBox: Normalized bounding box [ymin, xmin, ymax, xmax] (integers 0 to 1000) of the main product photo area ONLY (exclude the phone status bar at top, exclude the red price banner, thumbnails, and text below the photo).
 
-Return ONLY a valid JSON object with keys: name, priceCNY, weight, shippingType, pddSearchQuery, sellsCount, cropBox.
+Return ONLY a valid JSON object with keys: name, section, priceCNY, weight, shippingType, pddSearchQuery, sellsCount, cropBox.
 No markdown formatting, no code blocks, only raw JSON.`;
 
     let parsedData: any = null;

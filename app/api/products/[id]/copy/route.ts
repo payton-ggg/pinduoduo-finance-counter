@@ -51,6 +51,7 @@ export async function POST(
         name: name.trim(),
         images: sourceProduct.images,
         pinduoduoUrl: sourceProduct.pinduoduoUrl,
+        section: sourceProduct.section,
         folderId: folderId,
         variants: {
           create: sourceProduct.variants.map((v) => ({
