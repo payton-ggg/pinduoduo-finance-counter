@@ -219,18 +219,30 @@ const SECTION_KEYWORD_RULES: {
   },
 ];
 
+function matchSectionText(text: string): ProductSectionKey | null {
+  for (const rule of SECTION_KEYWORD_RULES) {
+    if (rule.patterns.some((pattern) => pattern.test(text))) {
+      return rule.key;
+    }
+  }
+  return null;
+}
+
 export function inferProductSection(
   name?: string | null,
   pddSearchQuery?: string | null,
 ): ProductSectionKey | null {
-  const haystack = [name, pddSearchQuery].filter(Boolean).join(" ").trim();
-  if (!haystack) return null;
-
-  for (const rule of SECTION_KEYWORD_RULES) {
-    if (rule.patterns.some((pattern) => pattern.test(haystack))) {
-      return rule.key;
-    }
+  const cleanName = name?.trim();
+  if (cleanName) {
+    const fromName = matchSectionText(cleanName);
+    if (fromName) return fromName;
   }
+
+  const cleanQuery = pddSearchQuery?.trim();
+  if (cleanQuery) {
+    return matchSectionText(cleanQuery);
+  }
+
   return null;
 }
 

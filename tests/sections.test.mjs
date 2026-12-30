@@ -51,6 +51,13 @@ describe("lib/sections", () => {
     assert.equal(inferProductSection("Шорты карго летние"), "pants");
     assert.equal(inferProductSection("Сумка через плечо мессенджер"), "accessories");
     assert.equal(inferProductSection("Носки высокие для кроссовок"), "accessories");
+    assert.equal(
+      inferProductSection(
+        "Зип-худи Grailz серо-чёрное с принтом Cuntier",
+        "Protocol index talk Grailz连帽衫外套",
+      ),
+      "sweaters",
+    );
     assert.equal(inferProductSection("AirPods Pro 2"), null);
   });
 
