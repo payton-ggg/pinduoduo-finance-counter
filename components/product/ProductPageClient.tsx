@@ -45,6 +45,13 @@ import {
   getFolderColor,
   pluralizeRu,
 } from "@/lib/product-finance";
+import {
+  PRODUCT_SECTIONS,
+  getEffectiveSection,
+  getSectionMeta,
+  type ProductSectionKey,
+} from "@/lib/sections";
+import { SectionIcon } from "@/components/dashboard/SectionIcon";
 
 const ProductForm = dynamic(() => import("./ProductForm"), {
   loading: () => (
@@ -296,6 +303,21 @@ export function ProductPageClient({
     }
   };
 
+  const handleSectionChange = async (section: ProductSectionKey | null) => {
+    const res = await fetch(`/api/products/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ section }),
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      setLocalProduct(updated);
+    }
+  };
+
+  const effectiveSection = getEffectiveSection(localProduct || {});
+  const sectionMeta = getSectionMeta(effectiveSection);
+
   const handleDeleteProduct = async () => {
     if (!confirm(`Удалить товар "${localProduct?.name}"? Это действие необратимо.`)) {
       return;
@@ -410,6 +432,36 @@ export function ProductPageClient({
                   {localProduct.folder.name}
                 </span>
               )}
+              <label className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--muted-fg)] hover:border-[var(--primary)]/40 transition-colors cursor-pointer">
+                <SectionIcon
+                  section={effectiveSection}
+                  className="size-3 shrink-0"
+                  style={sectionMeta ? { color: sectionMeta.color } : undefined}
+                />
+                <select
+                  aria-label="Секция товара"
+                  value={localProduct?.section || ""}
+                  onChange={(e) =>
+                    handleSectionChange(
+                      (e.target.value || null) as ProductSectionKey | null,
+                    )
+                  }
+                  className="bg-transparent text-[12px] font-medium text-foreground outline-none cursor-pointer"
+                >
+                  <option value="" className="bg-[var(--surface)] text-foreground">
+                    {sectionMeta ? `Авто: ${sectionMeta.label}` : "Без секции"}
+                  </option>
+                  {PRODUCT_SECTIONS.map((sec) => (
+                    <option
+                      key={sec.key}
+                      value={sec.key}
+                      className="bg-[var(--surface)] text-foreground"
+                    >
+                      {sec.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {createdDateStr && (
                 <span className="inline-flex items-center gap-1.5 text-[var(--subtle-fg)]">
                   <Calendar className="size-[13px]" />

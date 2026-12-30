@@ -19,6 +19,12 @@ import {
 } from "lucide-react";
 import { getShippingRatePerKg } from "@/lib/tariffs";
 import { calcOlxNetPrice } from "@/lib/product-finance";
+import {
+  PRODUCT_SECTIONS,
+  inferProductSection,
+  normalizeSection,
+  type ProductSectionKey,
+} from "@/lib/sections";
 import { AiKeysModal } from "@/components/settings/AiKeysModal";
 
 interface QueuedScreenshot {
@@ -42,6 +48,7 @@ interface ReviewedVariant {
 interface ReviewedProduct {
   id: string;
   name: string;
+  section: ProductSectionKey | "";
   pddSearchQuery: string;
   sellsCount: number;
   imageUrls: string[];
@@ -492,9 +499,16 @@ export function AiImportClient({
           };
         });
 
+        const prodName = String(prod.name || `Товар #${pIdx + 1}`);
+        const resolvedSection =
+          normalizeSection(prod.section) ??
+          inferProductSection(prodName, prod.pddSearchQuery) ??
+          "";
+
         return {
           id: `rev-${Date.now()}-${pIdx}`,
-          name: String(prod.name || `Товар #${pIdx + 1}`),
+          name: prodName,
+          section: resolvedSection,
           pddSearchQuery: String(prod.pddSearchQuery || ""),
           sellsCount: Number(prod.sellsCount) || 0,
           imageUrls,
@@ -564,6 +578,7 @@ export function AiImportClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: prod.name,
+            section: prod.section || null,
             images: prod.imageUrls,
             folderId: targetFolderId,
             variants: prod.variants.map((v, vIdx) => ({
@@ -1057,7 +1072,7 @@ export function AiImportClient({
                     ))}
                   </div>
 
-                  <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                       <label className="block text-[10px] uppercase tracking-wider text-[var(--subtle-fg)] mb-1">
                         Название
@@ -1075,6 +1090,30 @@ export function AiImportClient({
                         }}
                         className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium text-foreground outline-none focus:border-[var(--primary)]"
                       />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-wider text-[var(--subtle-fg)] mb-1">
+                        Секция
+                      </label>
+                      <select
+                        value={prod.section}
+                        onChange={(e) => {
+                          const val = e.target.value as ProductSectionKey | "";
+                          setReviewedProducts((prev) =>
+                            prev.map((p) =>
+                              p.id === prod.id ? { ...p, section: val } : p,
+                            ),
+                          );
+                        }}
+                        className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                      >
+                        <option value="">Авто / Без секции</option>
+                        {PRODUCT_SECTIONS.map((s) => (
+                          <option key={s.key} value={s.key}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-[10px] uppercase tracking-wider text-[var(--subtle-fg)] mb-1">

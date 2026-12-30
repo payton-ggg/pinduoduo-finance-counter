@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button";
 import { VariantFields } from "./BasicFields";
 import { ImagesFieldArray } from "./ImagesFieldArray";
 import {
+  PRODUCT_SECTIONS,
+  inferProductSection,
+  normalizeSection,
+} from "@/lib/sections";
+import {
   Calculator,
   RefreshCw,
   Bot,
@@ -50,6 +55,7 @@ type FormValues = {
   incomes: { id?: string; amount: number }[];
   expenses: { id?: string; amount: number; type: string }[];
   archive?: number | null;
+  section?: string;
   folderId?: string;
 };
 
@@ -152,6 +158,7 @@ export default function ProductForm({
       type: e.type,
     })),
     archive: initialData?.archive ?? null,
+    section: initialData?.section ?? "",
     folderId: initialData?.folderId ?? "",
   };
 
@@ -177,6 +184,10 @@ export default function ProductForm({
       }
       if (parsed) {
         if (parsed.name) setValue("name", parsed.name, { shouldDirty: true });
+        if (parsed.section) {
+          const norm = normalizeSection(parsed.section);
+          if (norm) setValue("section", norm, { shouldDirty: true });
+        }
         if (parsed.priceCNY)
           setValue("variants.0.priceCNY", Number(parsed.priceCNY), {
             shouldDirty: true,
@@ -358,6 +369,10 @@ export default function ProductForm({
       const parsed = data.data;
       if (parsed) {
         if (parsed.name) setValue("name", parsed.name, { shouldDirty: true });
+        if (parsed.section) {
+          const norm = normalizeSection(parsed.section);
+          if (norm) setValue("section", norm, { shouldDirty: true });
+        }
         const variantKeys = [
           "priceCNY",
           "priceInUA",
@@ -507,6 +522,10 @@ export default function ProductForm({
       if (parseData.data) {
         const p = parseData.data;
         if (p.name) setValue("name", p.name, { shouldDirty: true });
+        if (p.section) {
+          const norm = normalizeSection(p.section);
+          if (norm) setValue("section", norm, { shouldDirty: true });
+        }
         if (p.priceCNY)
           setValue("variants.0.priceCNY", Number(p.priceCNY), {
             shouldDirty: true,
@@ -556,6 +575,7 @@ export default function ProductForm({
       name: values.name,
       pinduoduoUrl: values.pinduoduoUrl || null,
       archive: values.archive ?? null,
+      section: normalizeSection(values.section) ?? null,
       folderId: values.folderId || "",
       images: (values.images || [])
         .map((i) => i.url.trim())
@@ -998,28 +1018,59 @@ export default function ProductForm({
           )}
         </div>
 
-        <div className="p-4 border rounded-md bg-muted/30">
-          <label htmlFor="folderId" className="text-sm font-medium block mb-2">
-            Папка
-          </label>
-          <select
-            id="folderId"
-            className="w-full border rounded p-2 text-sm bg-background"
-            {...register("folderId", { required: "Выберите папку" })}
-            value={watch("folderId") || ""}
-          >
-            <option value="">Выберите папку...</option>
-            {folders.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="p-4 border rounded-md bg-muted/30">
+            <label htmlFor="folderId" className="text-sm font-medium block mb-2">
+              Папка
+            </label>
+            <select
+              id="folderId"
+              className="w-full border rounded p-2 text-sm bg-background"
+              {...register("folderId", { required: "Выберите папку" })}
+              value={watch("folderId") || ""}
+            >
+              <option value="">Выберите папку...</option>
+              {folders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+            {errors.folderId && (
+              <p className="text-red-600 text-sm mt-1">
+                {String(errors.folderId.message)}
+              </p>
+            )}
+          </div>
+
+          <div className="p-4 border rounded-md bg-muted/30">
+            <label htmlFor="section" className="text-sm font-medium block mb-2">
+              Секция
+            </label>
+            <select
+              id="section"
+              className="w-full border rounded p-2 text-sm bg-background"
+              {...register("section")}
+              value={watch("section") || ""}
+            >
+              <option value="">
+                {(() => {
+                  const autoSec = inferProductSection(watch("name"));
+                  const label = PRODUCT_SECTIONS.find(
+                    (s) => s.key === autoSec,
+                  )?.label;
+                  return label
+                    ? `Автоопределение (${label})`
+                    : "Автоопределение / Без секции";
+                })()}
               </option>
-            ))}
-          </select>
-          {errors.folderId && (
-            <p className="text-red-600 text-sm mt-1">
-              {String(errors.folderId.message)}
-            </p>
-          )}
+              {PRODUCT_SECTIONS.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {id && (

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getShippingRatePerKg } from "@/lib/tariffs";
 import { calcOlxNetPrice } from "@/lib/product-finance";
+import { inferProductSection, normalizeSection } from "@/lib/sections";
 import { AiKeysModal } from "@/components/settings/AiKeysModal";
 
 interface ScreenshotImportModalProps {
@@ -261,6 +262,9 @@ export function ScreenshotImportModal({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               name: enriched.name || "Новый товар",
+              section:
+                normalizeSection(enriched.section) ??
+                inferProductSection(enriched.name, enriched.pddSearchQuery),
               images: imageUrl ? [imageUrl] : [],
               folderId: targetFolderId,
               variants: [
