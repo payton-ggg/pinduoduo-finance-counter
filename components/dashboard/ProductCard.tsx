@@ -14,6 +14,7 @@ import {
   ExternalLink,
   PackageOpen,
   User,
+  Tag,
 } from "lucide-react";
 import { getProductMetrics, type SortKey } from "@/lib/sorting";
 import {
@@ -22,6 +23,13 @@ import {
   getFolderColor,
   pluralizeRu,
 } from "@/lib/product-finance";
+import {
+  PRODUCT_SECTIONS,
+  getEffectiveSection,
+  getSectionMeta,
+  type ProductSectionKey,
+} from "@/lib/sections";
+import { SectionIcon } from "./SectionIcon";
 import { getShippingRatePerKg } from "@/lib/tariffs";
 
 export type ProductVariantUI = {
@@ -59,6 +67,7 @@ export type ProductUI = {
   archive?: number | null;
   rateCNY?: number;
   rateUSD?: number;
+  section?: string | null;
   folderId?: string | null;
   folderName?: string | null;
   folderIsPersonal?: boolean;
@@ -75,6 +84,10 @@ type ProductCardProps = {
   onQuickSale?: (product: ProductUI) => void;
   onArchiveToggle?: (product: ProductUI) => void;
   onDelete?: (product: ProductUI) => void;
+  onSectionChange?: (
+    product: ProductUI,
+    section: ProductSectionKey | null,
+  ) => void;
   globalRate?: number;
   activeSortKey?: SortKey;
   folderColor?: string;
@@ -170,15 +183,20 @@ export const ProductCard = memo(function ProductCard({
   onQuickSale,
   onArchiveToggle,
   onDelete,
+  onSectionChange,
   globalRate,
   folderColor,
 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen) {
+      setSectionMenuOpen(false);
+      return;
+    }
     const handleClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
@@ -191,6 +209,8 @@ export const ProductCard = memo(function ProductCard({
   const d = computeCardDisplay(product, globalRate);
   const dotColor = folderColor || getFolderColor(product.folderId);
   const showPlaceholder = d.isPlaceholder || imgError;
+  const effectiveSection = getEffectiveSection(product);
+  const sectionMeta = getSectionMeta(effectiveSection);
 
   const stop = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -287,12 +307,27 @@ export const ProductCard = memo(function ProductCard({
           <h3 className="text-[14px] font-semibold text-foreground truncate group-hover:text-[var(--primary)] transition-colors">
             {product.name}
           </h3>
-          <div className="flex items-center gap-1.5 text-[12px] text-[var(--muted-fg)]">
-            <span
-              className="size-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: dotColor }}
-            />
-            <span className="truncate">{product.folderName || "Без папки"}</span>
+          <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--muted-fg)]">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className="size-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: dotColor }}
+              />
+              <span className="truncate">{product.folderName || "Без папки"}</span>
+            </div>
+            {sectionMeta && (
+              <span
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[10px] font-medium text-[var(--muted-fg)] shrink-0"
+                title={`Секция: ${sectionMeta.label}`}
+              >
+                <SectionIcon
+                  section={sectionMeta.key}
+                  className="size-2.5"
+                  style={{ color: sectionMeta.color }}
+                />
+                <span>{sectionMeta.label}</span>
+              </span>
+            )}
           </div>
         </div>
 
@@ -391,7 +426,7 @@ export const ProductCard = memo(function ProductCard({
           {menuOpen && (
             <div
               onClick={stop}
-              className="absolute right-0 bottom-full mb-1.5 z-40 w-44 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]"
+              className="absolute right-0 bottom-full mb-1.5 z-40 w-48 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]"
             >
               <a
                 href={`/product/${product.id}`}
@@ -400,6 +435,55 @@ export const ProductCard = memo(function ProductCard({
                 <ExternalLink className="size-3.5 text-[var(--muted-fg)]" />
                 Открыть товар
               </a>
+              {onSectionChange && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setSectionMenuOpen((v) => !v)}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Tag className="size-3.5 text-[var(--muted-fg)]" />
+                      Секция
+                    </span>
+                    <span className="text-[10px] text-[var(--subtle-fg)] truncate max-w-[72px]">
+                      {sectionMeta ? sectionMeta.label : "Авто"}
+                    </span>
+                  </button>
+                  {sectionMenuOpen && (
+                    <div className="mt-0.5 mb-1 pl-2 border-l border-[var(--border-subtle)] ml-3 space-y-0.5">
+                      {PRODUCT_SECTIONS.map((sec) => {
+                        const isActive = effectiveSection === sec.key;
+                        return (
+                          <button
+                            key={sec.key}
+                            type="button"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              onSectionChange(product, sec.key);
+                            }}
+                            className={`w-full flex items-center gap-2 px-2 py-1 rounded-[5px] text-left cursor-pointer ${
+                              isActive
+                                ? "bg-[var(--surface-3)] text-foreground font-medium"
+                                : "text-[var(--muted-fg)] hover:bg-[var(--surface-2)] hover:text-foreground"
+                            }`}
+                          >
+                            <SectionIcon
+                              section={sec.key}
+                              className="size-3 shrink-0"
+                              style={{ color: sec.color }}
+                            />
+                            <span className="flex-1 truncate">{sec.label}</span>
+                            {isActive && (
+                              <Check className="size-3 text-[var(--primary)]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
               {onCopy && (
                 <button
                   type="button"

@@ -15,6 +15,16 @@ import { QuickSaleModal } from "@/components/product/QuickSaleModal";
 import { sortProducts, type SortKey, type SortDirection } from "@/lib/sorting";
 import { getFolderColor, pluralizeRu } from "@/lib/product-finance";
 import {
+  PRODUCT_SECTIONS,
+  UNCATEGORIZED_SECTION_KEY,
+  getEffectiveSection,
+  getSectionMeta,
+  normalizeSection,
+  type ProductSectionKey,
+  type SectionFilterValue,
+} from "@/lib/sections";
+import { SectionIcon } from "./SectionIcon";
+import {
   Archive,
   Package,
   FolderOpen,
@@ -25,6 +35,7 @@ import {
   Loader2,
   Scan,
   ChevronDown,
+  ChevronRight,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -32,6 +43,8 @@ import {
   List,
   Coins,
   Check,
+  Tag,
+  Rows3,
 } from "lucide-react";
 
 interface DashboardClientProps {
@@ -40,6 +53,7 @@ interface DashboardClientProps {
   globalUsdRate?: number;
   initialFolderId?: string | null;
   initialActiveTab?: "active" | "archive";
+  initialSection?: string | null;
 }
 
 export function DashboardClient({
@@ -48,6 +62,7 @@ export function DashboardClient({
   globalUsdRate,
   initialFolderId = null,
   initialActiveTab = "active",
+  initialSection = null,
 }: DashboardClientProps) {
   const router = useRouter();
   const [products, setProducts] = useState<ProductUI[]>(initialProducts);
@@ -68,6 +83,17 @@ export function DashboardClient({
     initialFolderId,
   );
 
+  const [selectedSection, setSelectedSection] = useState<SectionFilterValue>(
+    () =>
+      initialSection === UNCATEGORIZED_SECTION_KEY
+        ? UNCATEGORIZED_SECTION_KEY
+        : normalizeSection(initialSection),
+  );
+  const [groupBySection, setGroupBySection] = useState<boolean>(true);
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(
+    () => new Set(),
+  );
+
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
 
@@ -81,9 +107,11 @@ export function DashboardClient({
   const [folderMenuOpen, setFolderMenuOpen] = useState(false);
   const folderMenuRef = useRef<HTMLDivElement>(null);
 
-  // Bulk folder dropdown
+  // Bulk folder & section dropdowns
   const [showBulkFolderDropdown, setShowBulkFolderDropdown] = useState(false);
   const bulkFolderRef = useRef<HTMLDivElement>(null);
+  const [showBulkSectionDropdown, setShowBulkSectionDropdown] = useState(false);
+  const bulkSectionRef = useRef<HTMLDivElement>(null);
 
   // Modals
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
@@ -107,6 +135,12 @@ export function DashboardClient({
     if (savedView === "grid" || savedView === "list") {
       setViewMode(savedView);
     }
+    const savedGroupBySection = localStorage.getItem(
+      "dashboard_group_by_section",
+    );
+    if (savedGroupBySection === "false") {
+      setGroupBySection(false);
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get("view") === "products") {
       setCatalogOnlyMode(true);
@@ -123,6 +157,9 @@ export function DashboardClient({
       }
       if (bulkFolderRef.current && !bulkFolderRef.current.contains(e.target as Node)) {
         setShowBulkFolderDropdown(false);
+      }
+      if (bulkSectionRef.current && !bulkSectionRef.current.contains(e.target as Node)) {
+        setShowBulkSectionDropdown(false);
       }
     };
     document.addEventListener("mousedown", handleOutside);
@@ -168,6 +205,35 @@ export function DashboardClient({
       else url.searchParams.set("folderId", id);
       window.history.replaceState(null, "", url.pathname + url.search);
     }
+  }, []);
+
+  const updateSection = useCallback((section: SectionFilterValue) => {
+    setSelectedSection(section);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (section === null) url.searchParams.delete("section");
+      else url.searchParams.set("section", section);
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  }, []);
+
+  const toggleGroupBySection = useCallback(() => {
+    setGroupBySection((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("dashboard_group_by_section", String(next));
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleSectionCollapsed = useCallback((sectionKey: string) => {
+    setCollapsedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(sectionKey)) next.delete(sectionKey);
+      else next.add(sectionKey);
+      return next;
+    });
   }, []);
 
   const updateActiveTab = useCallback((tab: "active" | "archive") => {
@@ -263,14 +329,24 @@ export function DashboardClient({
     return counts;
   }, [tabProducts]);
 
-  const filteredProducts = useMemo(() => {
+  const baseFilteredProducts = useMemo(() => {
     if (debouncedSearchQuery.trim()) {
-      return new Fuse(visibleScopeProducts, {
-        keys: ["name", "folderName"],
+      const searchable = visibleScopeProducts.map((p) => {
+        const sec = getEffectiveSection(p);
+        const secMeta = getSectionMeta(sec);
+        return {
+          product: p,
+          name: p.name,
+          folderName: p.folderName || "",
+          sectionLabel: secMeta?.label || "",
+        };
+      });
+      return new Fuse(searchable, {
+        keys: ["name", "folderName", "sectionLabel"],
         threshold: 0.3,
       })
         .search(debouncedSearchQuery.trim())
-        .map((r) => r.item);
+        .map((r) => r.item.product);
     }
 
     return tabProducts.filter((p) => {
@@ -291,10 +367,84 @@ export function DashboardClient({
     visibleFolders,
   ]);
 
+  const sectionCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      [UNCATEGORIZED_SECTION_KEY]: 0,
+    };
+    for (const s of PRODUCT_SECTIONS) {
+      counts[s.key] = 0;
+    }
+    for (const p of baseFilteredProducts) {
+      const sec = getEffectiveSection(p);
+      if (sec) counts[sec] = (counts[sec] || 0) + 1;
+      else counts[UNCATEGORIZED_SECTION_KEY] += 1;
+    }
+    return counts;
+  }, [baseFilteredProducts]);
+
+  const filteredProducts = useMemo(() => {
+    if (selectedSection === null) return baseFilteredProducts;
+    return baseFilteredProducts.filter((p) => {
+      const sec = getEffectiveSection(p);
+      if (selectedSection === UNCATEGORIZED_SECTION_KEY) {
+        return sec === null;
+      }
+      return sec === selectedSection;
+    });
+  }, [baseFilteredProducts, selectedSection]);
+
   const sortedProducts = useMemo(
     () => sortProducts(filteredProducts, sortBy, sortDirection, globalRate),
     [filteredProducts, sortBy, sortDirection, globalRate],
   );
+
+  const groupedSections = useMemo(() => {
+    const buckets = new Map<string, ProductUI[]>();
+    for (const s of PRODUCT_SECTIONS) {
+      buckets.set(s.key, []);
+    }
+    buckets.set(UNCATEGORIZED_SECTION_KEY, []);
+
+    for (const p of sortedProducts) {
+      const sec = getEffectiveSection(p);
+      const key = sec ?? UNCATEGORIZED_SECTION_KEY;
+      buckets.get(key)!.push(p);
+    }
+
+    const groups: {
+      key: string;
+      sectionKey: ProductSectionKey | null;
+      label: string;
+      color: string;
+      products: ProductUI[];
+    }[] = [];
+
+    for (const s of PRODUCT_SECTIONS) {
+      const list = buckets.get(s.key) || [];
+      if (list.length > 0) {
+        groups.push({
+          key: s.key,
+          sectionKey: s.key,
+          label: s.label,
+          color: s.color,
+          products: list,
+        });
+      }
+    }
+
+    const uncategorized = buckets.get(UNCATEGORIZED_SECTION_KEY) || [];
+    if (uncategorized.length > 0) {
+      groups.push({
+        key: UNCATEGORIZED_SECTION_KEY,
+        sectionKey: null,
+        label: "Без секции",
+        color: "#6b7280",
+        products: uncategorized,
+      });
+    }
+
+    return groups;
+  }, [sortedProducts]);
 
   // If user checked specific cards, scope KPI to selection; otherwise compute over all filtered products
   const summaryProducts = useMemo(() => {
@@ -384,6 +534,57 @@ export function DashboardClient({
       }
     } catch {}
   }, []);
+
+  const bulkMoveToSection = async (section: ProductSectionKey | null) => {
+    if (selectedIds.size === 0) return;
+    const ids = Array.from(selectedIds);
+    try {
+      const res = await fetch("/api/products/bulk-section", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids, section }),
+      });
+      if (res.ok) {
+        setProducts((prev) =>
+          prev.map((p) =>
+            selectedIds.has(p.id) ? { ...p, section } : p,
+          ),
+        );
+        clearSelection();
+      }
+    } catch (err) {
+      console.error("Failed to move products to section", err);
+    }
+  };
+
+  const handleSingleSectionChange = useCallback(
+    async (product: ProductUI, section: ProductSectionKey | null) => {
+      setProducts((prev) =>
+        prev.map((p) => (p.id === product.id ? { ...p, section } : p)),
+      );
+      try {
+        const res = await fetch(`/api/products/${product.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ section }),
+        });
+        if (!res.ok) {
+          setProducts((prev) =>
+            prev.map((p) =>
+              p.id === product.id ? { ...p, section: product.section ?? null } : p,
+            ),
+          );
+        }
+      } catch {
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === product.id ? { ...p, section: product.section ?? null } : p,
+          ),
+        );
+      }
+    },
+    [],
+  );
 
   const handleSingleDelete = useCallback(async (product: ProductUI) => {
     if (!confirm(`Удалить товар "${product.name}"?`)) return;
@@ -723,6 +924,108 @@ export function DashboardClient({
           />
         )}
 
+        {/* Sections Filter Bar */}
+        <div className="flex items-center justify-between gap-2.5 flex-wrap">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+            <button
+              type="button"
+              onClick={() => updateSection(null)}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
+                selectedSection === null
+                  ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]"
+                  : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground hover:border-[var(--primary)]/40"
+              }`}
+            >
+              <span>Все секции</span>
+              <span
+                className={`font-mono-num text-[11px] ${
+                  selectedSection === null
+                    ? "text-[var(--primary-foreground)]/80"
+                    : "text-[var(--subtle-fg)]"
+                }`}
+              >
+                {baseFilteredProducts.length}
+              </span>
+            </button>
+
+            {PRODUCT_SECTIONS.map((sec) => {
+              const isActive = selectedSection === sec.key;
+              const count = sectionCounts[sec.key] || 0;
+              return (
+                <button
+                  key={sec.key}
+                  type="button"
+                  onClick={() =>
+                    updateSection(isActive ? null : sec.key)
+                  }
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
+                    isActive
+                      ? "bg-[var(--surface-3)] border-[var(--primary)]/60 text-foreground"
+                      : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground hover:border-[var(--primary)]/40"
+                  }`}
+                >
+                  <SectionIcon
+                    section={sec.key}
+                    className="size-3.5 shrink-0"
+                    style={{ color: sec.color }}
+                  />
+                  <span>{sec.label}</span>
+                  <span className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+
+            {sectionCounts[UNCATEGORIZED_SECTION_KEY] > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  updateSection(
+                    selectedSection === UNCATEGORIZED_SECTION_KEY
+                      ? null
+                      : UNCATEGORIZED_SECTION_KEY,
+                  )
+                }
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
+                  selectedSection === UNCATEGORIZED_SECTION_KEY
+                    ? "bg-[var(--surface-3)] border-[var(--primary)]/60 text-foreground"
+                    : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground hover:border-[var(--primary)]/40"
+                }`}
+              >
+                <SectionIcon
+                  section={null}
+                  className="size-3.5 shrink-0 text-[var(--subtle-fg)]"
+                />
+                <span>Без секции</span>
+                <span className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                  {sectionCounts[UNCATEGORIZED_SECTION_KEY]}
+                </span>
+              </button>
+            )}
+          </div>
+
+          {selectedSection === null && (
+            <button
+              type="button"
+              onClick={toggleGroupBySection}
+              title={
+                groupBySection
+                  ? "Показать все товары общим списком"
+                  : "Разделить каталог по секциям"
+              }
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12px] font-medium border transition-colors cursor-pointer ${
+                groupBySection
+                  ? "bg-[var(--primary)]/12 border-[var(--primary)]/40 text-[var(--primary)]"
+                  : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground"
+              }`}
+            >
+              <Rows3 className="size-3.5" />
+              <span>По секциям</span>
+            </button>
+          )}
+        </div>
+
         {/* Unified Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -886,6 +1189,50 @@ export function DashboardClient({
                   )}
                 </div>
 
+                <div className="relative" ref={bulkSectionRef}>
+                  <button
+                    type="button"
+                    onClick={() => setShowBulkSectionDropdown((v) => !v)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[12px] font-medium cursor-pointer"
+                  >
+                    <Tag className="size-3.5" />В секцию
+                  </button>
+                  {showBulkSectionDropdown && (
+                    <div className="absolute left-0 top-full mt-1.5 z-40 w-48 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]">
+                      {PRODUCT_SECTIONS.map((sec) => (
+                        <button
+                          key={sec.key}
+                          type="button"
+                          onClick={() => {
+                            bulkMoveToSection(sec.key);
+                            setShowBulkSectionDropdown(false);
+                          }}
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                        >
+                          <SectionIcon
+                            section={sec.key}
+                            className="size-3.5 shrink-0"
+                            style={{ color: sec.color }}
+                          />
+                          <span className="truncate">{sec.label}</span>
+                        </button>
+                      ))}
+                      <div className="my-1 border-t border-[var(--border-subtle)]" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          bulkMoveToSection(null);
+                          setShowBulkSectionDropdown(false);
+                        }}
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-[var(--muted-fg)] text-left cursor-pointer"
+                      >
+                        <X className="size-3.5 shrink-0" />
+                        <span className="truncate">Сбросить (авто)</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={selectAll}
@@ -997,20 +1344,98 @@ export function DashboardClient({
           </div>
         </div>
 
-        {/* Products Grid / List */}
-        <ProductGrid
-          products={sortedProducts}
-          viewMode={viewMode}
-          selectedIds={selectedIds}
-          onToggle={toggleSelection}
-          onCopy={handleOpenCopyModal}
-          onQuickSale={(p) => setQuickSaleProduct(p)}
-          onArchiveToggle={handleSingleArchiveToggle}
-          onDelete={handleSingleDelete}
-          globalRate={globalRate}
-          activeSortKey={sortBy}
-          folderColorMap={folderColorMap}
-        />
+        {/* Products Grid / List (grouped by section or flat) */}
+        {selectedSection === null && groupBySection && sortedProducts.length > 0 ? (
+          <div className="space-y-6">
+            {groupedSections.map((group) => {
+              const isCollapsed = collapsedSections.has(group.key);
+              const totalStock = group.products.reduce(
+                (sum, p) =>
+                  sum + Math.max(0, (p.totalPurchased || 0) - (p.sellsCount || 0)),
+                0,
+              );
+              return (
+                <section key={group.key} className="space-y-3">
+                  <div className="flex items-center justify-between gap-3 pb-2 border-b border-[var(--border-subtle)]">
+                    <button
+                      type="button"
+                      onClick={() => toggleSectionCollapsed(group.key)}
+                      className="flex items-center gap-2.5 text-left group cursor-pointer"
+                    >
+                      <span
+                        className="size-7 rounded-[8px] flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--surface)]"
+                      >
+                        <SectionIcon
+                          section={group.sectionKey}
+                          className="size-4"
+                          style={{ color: group.color }}
+                        />
+                      </span>
+                      <h2 className="text-[16px] font-semibold text-foreground group-hover:text-[var(--primary)] transition-colors">
+                        {group.label}
+                      </h2>
+                      <span className="font-mono-num text-[12px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--muted-fg)]">
+                        {group.products.length}
+                      </span>
+                      {isCollapsed ? (
+                        <ChevronRight className="size-4 text-[var(--subtle-fg)]" />
+                      ) : (
+                        <ChevronDown className="size-4 text-[var(--subtle-fg)]" />
+                      )}
+                    </button>
+
+                    <div className="flex items-center gap-3 text-[12px] text-[var(--muted-fg)]">
+                      <span className="hidden sm:inline font-mono-num">
+                        Остаток: {totalStock} шт.
+                      </span>
+                      {group.sectionKey && (
+                        <button
+                          type="button"
+                          onClick={() => updateSection(group.sectionKey)}
+                          className="text-[12px] text-[var(--primary)] hover:underline cursor-pointer"
+                        >
+                          Открыть секцию
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isCollapsed && (
+                    <ProductGrid
+                      products={group.products}
+                      viewMode={viewMode}
+                      selectedIds={selectedIds}
+                      onToggle={toggleSelection}
+                      onCopy={handleOpenCopyModal}
+                      onQuickSale={(p) => setQuickSaleProduct(p)}
+                      onArchiveToggle={handleSingleArchiveToggle}
+                      onDelete={handleSingleDelete}
+                      onSectionChange={handleSingleSectionChange}
+                      globalRate={globalRate}
+                      activeSortKey={sortBy}
+                      folderColorMap={folderColorMap}
+                    />
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        ) : (
+          <ProductGrid
+            products={sortedProducts}
+            viewMode={viewMode}
+            selectedIds={selectedIds}
+            onToggle={toggleSelection}
+            onCopy={handleOpenCopyModal}
+            onQuickSale={(p) => setQuickSaleProduct(p)}
+            onArchiveToggle={handleSingleArchiveToggle}
+            onDelete={handleSingleDelete}
+            onSectionChange={handleSingleSectionChange}
+            globalRate={globalRate}
+            activeSortKey={sortBy}
+            folderColorMap={folderColorMap}
+          />
+        )}
       </div>
 
       {/* Quick Sale Modal */}

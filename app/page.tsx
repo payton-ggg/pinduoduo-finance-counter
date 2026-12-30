@@ -13,9 +13,11 @@ export const revalidate = 0;
 async function DashboardDataWrapper({
   initialFolderId,
   initialActiveTab,
+  initialSection,
 }: {
   initialFolderId: string | null;
   initialActiveTab: "active" | "archive";
+  initialSection: string | null;
 }) {
   const rates = await getExchangeRates();
   const rate = rates.cny;
@@ -29,6 +31,7 @@ async function DashboardDataWrapper({
         globalUsdRate={rates.usd}
         initialFolderId={initialFolderId}
         initialActiveTab={initialActiveTab}
+        initialSection={initialSection}
       />
     );
   }
@@ -150,6 +153,7 @@ async function DashboardDataWrapper({
       archive: p.archive,
       rateCNY: firstRateCNY,
       rateUSD: firstRateUSD,
+      section: p.section ?? null,
       folderId: p.folderId,
       folderName: p.folder?.name,
       folderIsPersonal: Boolean(p.folder?.isPersonal),
@@ -165,6 +169,7 @@ async function DashboardDataWrapper({
       globalUsdRate={rates.usd}
       initialFolderId={initialFolderId}
       initialActiveTab={initialActiveTab}
+      initialSection={initialSection}
     />
   );
 }
@@ -172,11 +177,14 @@ async function DashboardDataWrapper({
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ folderId?: string; activeTab?: string }> | { folderId?: string; activeTab?: string };
+  searchParams:
+    | Promise<{ folderId?: string; activeTab?: string; section?: string }>
+    | { folderId?: string; activeTab?: string; section?: string };
 }) {
   const resolvedSearchParams = await (searchParams instanceof Promise ? searchParams : Promise.resolve(searchParams));
   const initialFolderId = resolvedSearchParams?.folderId || null;
   const initialActiveTab = (resolvedSearchParams?.activeTab as "active" | "archive") || "active";
+  const initialSection = resolvedSearchParams?.section || null;
 
   return (
     <AuthGate>
@@ -184,6 +192,7 @@ export default async function Dashboard({
         <DashboardDataWrapper
           initialFolderId={initialFolderId}
           initialActiveTab={initialActiveTab}
+          initialSection={initialSection}
         />
       </Suspense>
     </AuthGate>

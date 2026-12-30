@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductCard, type ProductUI } from "./ProductCard";
 import { ProductListItem } from "./ProductListItem";
 import type { SortKey } from "@/lib/sorting";
+import type { ProductSectionKey } from "@/lib/sections";
 
 type ProductGridProps = {
   products: ProductUI[];
@@ -14,6 +15,10 @@ type ProductGridProps = {
   onQuickSale?: (product: ProductUI) => void;
   onArchiveToggle?: (product: ProductUI) => void;
   onDelete?: (product: ProductUI) => void;
+  onSectionChange?: (
+    product: ProductUI,
+    section: ProductSectionKey | null,
+  ) => void;
   globalRate?: number;
   activeSortKey?: SortKey;
   folderColorMap?: Map<string, string>;
@@ -28,6 +33,7 @@ export function ProductGrid({
   onQuickSale,
   onArchiveToggle,
   onDelete,
+  onSectionChange,
   globalRate,
   activeSortKey,
   folderColorMap,
@@ -63,6 +69,7 @@ export function ProductGrid({
               onQuickSale={onQuickSale}
               onArchiveToggle={onArchiveToggle}
               onDelete={onDelete}
+              onSectionChange={onSectionChange}
               globalRate={globalRate}
               folderColor={p.folderId ? folderColorMap?.get(p.folderId) : undefined}
             />
@@ -89,6 +96,7 @@ export function ProductGrid({
             onQuickSale={onQuickSale}
             onArchiveToggle={onArchiveToggle}
             onDelete={onDelete}
+            onSectionChange={onSectionChange}
             globalRate={globalRate}
             activeSortKey={activeSortKey}
             folderColor={p.folderId ? folderColorMap?.get(p.folderId) : undefined}
