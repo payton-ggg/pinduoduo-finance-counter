@@ -26,6 +26,7 @@ import {
   RefreshCw,
   KeyRound,
   Sparkles,
+  Sliders,
 } from "lucide-react";
 import {
   DndContext,
@@ -45,6 +46,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { ThemeDots } from "@/components/ui/mode-toggle";
 import { AiKeysModal } from "@/components/settings/AiKeysModal";
+import { WorkspaceSettingsModal } from "@/components/settings/WorkspaceSettingsModal";
 import { getFolderColor, pluralizeRu } from "@/lib/product-finance";
 import { logout } from "@/lib/authClient";
 
@@ -91,6 +93,7 @@ function SortableFolderRow({
   count,
   isSelected,
   isAdmin,
+  isCustomWorkspace,
   isEditing,
   editingName,
   setEditingName,
@@ -107,6 +110,7 @@ function SortableFolderRow({
   count: number;
   isSelected: boolean;
   isAdmin: boolean;
+  isCustomWorkspace: boolean;
   isEditing: boolean;
   editingName: string;
   setEditingName: (name: string) => void;
@@ -228,7 +232,7 @@ function SortableFolderRow({
         </span>
       )}
 
-      {folder.allowedForSecondPassword && (
+      {!isCustomWorkspace && folder.allowedForSecondPassword && (
         <span
           title="Видно гостю"
           className="text-[var(--subtle-fg)] shrink-0 lg:group-hover:hidden"
@@ -275,26 +279,28 @@ function SortableFolderRow({
               <Pencil className="size-3.5 text-[var(--muted-fg)]" />
               Переименовать
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onToggleGuest();
-              }}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
-            >
-              {folder.allowedForSecondPassword ? (
-                <>
-                  <EyeOff className="size-3.5 text-[var(--muted-fg)]" />
-                  Скрыть от гостя
-                </>
-              ) : (
-                <>
-                  <Eye className="size-3.5 text-[var(--primary)]" />
-                  Показывать гостю
-                </>
-              )}
-            </button>
+            {!isCustomWorkspace && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onToggleGuest();
+                }}
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+              >
+                {folder.allowedForSecondPassword ? (
+                  <>
+                    <EyeOff className="size-3.5 text-[var(--muted-fg)]" />
+                    Скрыть от гостя
+                  </>
+                ) : (
+                  <>
+                    <Eye className="size-3.5 text-[var(--primary)]" />
+                    Показывать гостю
+                  </>
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -365,6 +371,9 @@ export function Sidebar({
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingFolderName, setEditingFolderName] = useState("");
   const [aiKeysOpen, setAiKeysOpen] = useState(false);
+  const [wsSettingsOpen, setWsSettingsOpen] = useState(false);
+  const [isCustomWorkspace, setIsCustomWorkspace] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState("");
 
   const folders = foldersProp ?? localFolders;
   const isAdmin = isAdminProp ?? localIsAdmin;
@@ -389,6 +398,26 @@ export function Sidebar({
       setLocalIsAdmin(savedRole !== "restricted");
     }
     setLocalHideLocked(localStorage.getItem("hide_locked_folders") === "true");
+    setIsCustomWorkspace(
+      localStorage.getItem("site_custom_workspace") === "true",
+    );
+    setWorkspaceName(localStorage.getItem("site_workspace_name") || "");
+
+    fetch("/api/auth")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setIsCustomWorkspace(Boolean(data.isCustomWorkspace));
+        if (data.workspaceName) {
+          setWorkspaceName(data.workspaceName);
+          localStorage.setItem("site_workspace_name", data.workspaceName);
+          localStorage.setItem("site_custom_workspace", "true");
+        } else {
+          localStorage.removeItem("site_custom_workspace");
+          localStorage.removeItem("site_workspace_name");
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -885,6 +914,7 @@ export function Sidebar({
                 }
                 isSelected={selectedFolderId === folder.id}
                 isAdmin={isAdmin}
+                isCustomWorkspace={isCustomWorkspace}
                 isEditing={editingFolderId === folder.id}
                 editingName={editingFolderName}
                 setEditingName={setEditingFolderName}
@@ -903,6 +933,26 @@ export function Sidebar({
           </SortableContext>
         </DndContext>
       </div>
+
+      {/* Bottom Workspace Settings (Custom workspace only) */}
+      {isCustomWorkspace && (
+        <button
+          type="button"
+          onClick={() => setWsSettingsOpen(true)}
+          className="mt-2 w-full text-left rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--primary)]/40 px-3 py-2 transition-colors cursor-pointer"
+          title="Изменить пароль, БД и ключи Cloudinary"
+        >
+          <div className="flex items-center gap-2">
+            <Sliders className="size-3.5 shrink-0 text-[var(--primary)]" />
+            <span className="flex-1 text-[12px] font-medium text-foreground">
+              Настройки пространства
+            </span>
+          </div>
+          <p className="text-[11px] text-[var(--subtle-fg)] mt-0.5 truncate">
+            БД, Cloudinary и пароль
+          </p>
+        </button>
+      )}
 
       {/* Bottom Admin Cards */}
       {isAdmin && (
@@ -924,8 +974,8 @@ export function Sidebar({
         </button>
       )}
 
-      {/* Bottom Guest Access Card (Admin only) */}
-      {isAdmin && (
+      {/* Bottom Guest Access Card (Default workspace Admin only) */}
+      {isAdmin && !isCustomWorkspace && (
         <button
           type="button"
           onClick={handleToggleGuestMode}
@@ -973,15 +1023,27 @@ export function Sidebar({
       <div className="flex items-center gap-2.5 pt-2 px-1.5">
         <div className="size-[30px] rounded-full bg-[var(--primary)]/18 flex items-center justify-center shrink-0">
           <span className="text-[13px] font-semibold text-[var(--primary)]">
-            {isAdmin ? "П" : "Н"}
+            {isCustomWorkspace
+              ? (workspaceName || "П").slice(0, 1).toUpperCase()
+              : isAdmin
+                ? "П"
+                : "Н"}
           </span>
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-[13px] font-medium text-foreground leading-tight truncate">
-            {isAdmin ? "Платон" : "Никита"}
+            {isCustomWorkspace
+              ? workspaceName || "Пространство"
+              : isAdmin
+                ? "Платон"
+                : "Никита"}
           </p>
           <p className="text-[11px] text-[var(--subtle-fg)] leading-tight truncate">
-            {isAdmin ? "Владелец" : "Неограниченный доступ"}
+            {isCustomWorkspace
+              ? "Своё пространство"
+              : isAdmin
+                ? "Владелец"
+                : "Неограниченный доступ"}
           </p>
         </div>
         <button
@@ -995,6 +1057,11 @@ export function Sidebar({
       </div>
 
       <AiKeysModal isOpen={aiKeysOpen} onClose={() => setAiKeysOpen(false)} />
+      <WorkspaceSettingsModal
+        isOpen={wsSettingsOpen}
+        onClose={() => setWsSettingsOpen(false)}
+        onSaved={(newName) => setWorkspaceName(newName)}
+      />
     </aside>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LoginScreen } from "@/components/auth/LoginScreen";
 import Loading from "@/app/loading";
 
@@ -11,8 +11,11 @@ interface AuthGateProps {
 
 export function AuthGate({ children }: AuthGateProps) {
   const router = useRouter();
+  const pathname = usePathname();
   // null = loading, false = not authed, true = authed
   const [authed, setAuthed] = useState<boolean | null>(null);
+
+  const isPublicRoute = pathname?.startsWith("/create-workspace");
 
   useEffect(() => {
     const isAuth = localStorage.getItem("site_auth") === "true";
@@ -22,10 +25,13 @@ export function AuthGate({ children }: AuthGateProps) {
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
       if (response.status === 401) {
-        const url = typeof args[0] === "string" ? args[0] : (args[0] as Request).url;
-        if (!url.includes("/api/auth")) {
+        const url =
+          typeof args[0] === "string" ? args[0] : (args[0] as Request).url;
+        if (!url.includes("/api/auth") && !url.includes("/api/workspaces")) {
           localStorage.removeItem("site_auth");
           localStorage.removeItem("site_role");
+          localStorage.removeItem("site_custom_workspace");
+          localStorage.removeItem("site_workspace_name");
           setAuthed(false);
         }
       }
@@ -37,8 +43,11 @@ export function AuthGate({ children }: AuthGateProps) {
     };
   }, []);
 
+  if (isPublicRoute) {
+    return <>{children}</>;
+  }
+
   if (authed === null) {
-    // Show loading skeleton while reading localStorage and server rendering
     return <Loading />;
   }
 
