@@ -834,7 +834,7 @@ export default function ProductForm({
                 placeholder="Например: Товар за 150 юаней, вес 250г, продаём за 2000 грн..."
                 value={aiText}
                 onChange={(e) => setAiText(e.target.value)}
-                className="flex-1 w-full bg-background/50 border border-foreground/10 rounded-xl px-4 py-3 text-sm text-foreground transition-all duration-300 hover:border-primary/30 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 resize-none placeholder:text-muted-foreground/60 min-h-[80px]"
+                className="flex-1 w-full bg-background/50 border border-foreground/10 rounded-xl px-4 py-3 text-sm text-foreground transition-all duration-300 hover:border-primary/30 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 resize-none placeholder:text-muted-foreground/60 min-h-20"
                 rows={3}
               />
               <Button

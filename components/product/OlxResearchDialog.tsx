@@ -140,7 +140,7 @@ export function OlxResearchDialog({
               <TrendingUp className="w-5 h-5 text-primary" />
               Исследование цен на OLX.ua
             </h2>
-            <p className="text-xs text-muted-foreground font-semibold truncate max-w-[450px]">
+            <p className="text-xs text-muted-foreground font-semibold truncate max-w-112.5">
               Запрос:{" "}
               <span className="text-foreground font-bold">{productName}</span>
             </p>
@@ -317,7 +317,7 @@ export function OlxResearchDialog({
         {/* Footer */}
         {!loading && !error && stats && (
           <div className="p-4 sm:p-5 border-t border-foreground/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-muted/20">
-            <span className="text-[10px] font-bold text-muted-foreground sm:max-w-[250px] leading-tight">
+            <span className="text-[10px] font-bold text-muted-foreground sm:max-w-62.5 leading-tight">
               Применение установит розничную цену {stats.avg.toLocaleString()} ₴
               для выбранной вариации товара.
             </span>

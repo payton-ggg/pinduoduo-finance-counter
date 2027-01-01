@@ -221,13 +221,13 @@ async function CompareDataWrapper({
           <table className="w-full text-sm text-left border-collapse">
             <thead>
               <tr className="border-b border-foreground/10 bg-muted/20">
-                <th className="p-4 font-semibold text-muted-foreground sticky left-0 bg-card z-20 min-w-[150px] shadow-[4px_0_12px_rgba(0,0,0,0.03)] border-r border-foreground/5">
+                <th className="p-4 font-semibold text-muted-foreground sticky left-0 bg-card z-20 min-w-37.5 shadow-[4px_0_12px_rgba(0,0,0,0.03)] border-r border-foreground/5">
                   Метрика
                 </th>
                 {computedVariants.map((v: any) => (
                   <th
                     key={v.id}
-                    className={`p-4 min-w-[240px] align-top ${!v.isIncluded ? "opacity-50" : ""}`}
+                    className={`p-4 min-w-60 align-top ${!v.isIncluded ? "opacity-50" : ""}`}
                   >
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center justify-between">
@@ -247,7 +247,7 @@ async function CompareDataWrapper({
                           </div>
                         )}
                       </div>
-                      <div className="text-xs font-normal text-muted-foreground line-clamp-2 min-h-[32px]">
+                      <div className="text-xs font-normal text-muted-foreground line-clamp-2 min-h-8">
                         {v.pddSearchQuery || "—"}
                       </div>
                     </div>

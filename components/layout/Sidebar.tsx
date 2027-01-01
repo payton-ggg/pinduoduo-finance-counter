@@ -162,7 +162,7 @@ function SortableFolderRow({
           e.preventDefault();
           onSaveRename();
         }}
-        className="flex items-center gap-1 px-2 py-1 rounded-[8px] bg-[var(--surface-2)] border border-[var(--primary)]/50"
+        className="flex items-center gap-1 px-2 py-1 rounded-[8px] bg-(--surface-2) border border-(--primary)/50"
       >
         <input
           autoFocus
@@ -175,14 +175,14 @@ function SortableFolderRow({
         />
         <button
           type="submit"
-          className="p-1 rounded hover:bg-[var(--surface-3)] text-[var(--success)] cursor-pointer"
+          className="p-1 rounded hover:bg-(--surface-3) text-(--success) cursor-pointer"
         >
           <Check className="size-3.5" />
         </button>
         <button
           type="button"
           onClick={onCancelEdit}
-          className="p-1 rounded hover:bg-[var(--surface-3)] text-[var(--muted-fg)] cursor-pointer"
+          className="p-1 rounded hover:bg-(--surface-3) text-(--muted-fg) cursor-pointer"
         >
           <X className="size-3.5" />
         </button>
@@ -194,10 +194,10 @@ function SortableFolderRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative flex items-center gap-2 pl-2.5 pr-2 py-[7px] rounded-[8px] transition-colors ${
+      className={`group relative flex items-center gap-2 pl-2.5 pr-2 py-1.75 rounded-[8px] transition-colors ${
         isSelected
-          ? "bg-[var(--surface-2)] text-foreground"
-          : "text-[var(--muted-fg)] hover:bg-[var(--surface)] hover:text-foreground"
+          ? "bg-(--surface-2) text-foreground"
+          : "text-(--muted-fg) hover:bg-(--surface) hover:text-foreground"
       }`}
     >
       {isAdmin && (
@@ -205,7 +205,7 @@ function SortableFolderRow({
           type="button"
           {...attributes}
           {...listeners}
-          className="opacity-0 group-hover:opacity-60 hover:!opacity-100 -ml-1 cursor-grab active:cursor-grabbing text-[var(--subtle-fg)] shrink-0 transition-opacity"
+          className="opacity-0 group-hover:opacity-60 hover:opacity-100! -ml-1 cursor-grab active:cursor-grabbing text-(--subtle-fg) shrink-0 transition-opacity"
           title="Перетащить"
         >
           <GripVertical className="size-3" />
@@ -226,22 +226,22 @@ function SortableFolderRow({
       {folder.isPersonal && (
         <span
           title="Личная папка — цена продажи скрыта"
-          className="text-[var(--primary)] shrink-0 lg:group-hover:hidden"
+          className="text-(--primary) shrink-0 lg:group-hover:hidden"
         >
-          <User className="size-[13px]" />
+          <User className="size-3.25" />
         </span>
       )}
 
       {!isCustomWorkspace && folder.allowedForSecondPassword && (
         <span
           title="Видно гостю"
-          className="text-[var(--subtle-fg)] shrink-0 lg:group-hover:hidden"
+          className="text-(--subtle-fg) shrink-0 lg:group-hover:hidden"
         >
-          <Users className="size-[13px]" />
+          <Users className="size-3.25" />
         </span>
       )}
 
-      <span className="font-mono-num text-[12px] font-medium text-[var(--subtle-fg)] shrink-0 lg:group-hover:hidden">
+      <span className="font-mono-num text-[12px] font-medium text-(--subtle-fg) shrink-0 lg:group-hover:hidden">
         {count}
       </span>
 
@@ -256,27 +256,27 @@ function SortableFolderRow({
               e.stopPropagation();
               setMenuOpen((v) => !v);
             }}
-            className="p-0.5 rounded hover:bg-[var(--surface-3)] text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+            className="p-0.5 rounded hover:bg-(--surface-3) text-(--muted-fg) hover:text-foreground cursor-pointer"
             title="Действия с папкой"
           >
             <MoreHorizontal className="size-3.5" />
           </button>
         )}
-        <span className="font-mono-num text-[12px] font-medium text-[var(--subtle-fg)]">
+        <span className="font-mono-num text-[12px] font-medium text-(--subtle-fg)">
           {count}
         </span>
 
         {menuOpen && (
-          <div className="absolute right-1 top-full mt-1 z-50 w-48 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]">
+          <div className="absolute right-1 top-full mt-1 z-50 w-48 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[12px]">
             <button
               type="button"
               onClick={() => {
                 setMenuOpen(false);
                 onStartEdit();
               }}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
             >
-              <Pencil className="size-3.5 text-[var(--muted-fg)]" />
+              <Pencil className="size-3.5 text-(--muted-fg)" />
               Переименовать
             </button>
             {!isCustomWorkspace && (
@@ -286,16 +286,16 @@ function SortableFolderRow({
                   setMenuOpen(false);
                   onToggleGuest();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
               >
                 {folder.allowedForSecondPassword ? (
                   <>
-                    <EyeOff className="size-3.5 text-[var(--muted-fg)]" />
+                    <EyeOff className="size-3.5 text-(--muted-fg)" />
                     Скрыть от гостя
                   </>
                 ) : (
                   <>
-                    <Eye className="size-3.5 text-[var(--primary)]" />
+                    <Eye className="size-3.5 text-(--primary)" />
                     Показывать гостю
                   </>
                 )}
@@ -307,9 +307,9 @@ function SortableFolderRow({
                 setMenuOpen(false);
                 onTogglePersonal();
               }}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
             >
-              <User className={`size-3.5 ${folder.isPersonal ? "text-[var(--primary)]" : "text-[var(--muted-fg)]"}`} />
+              <User className={`size-3.5 ${folder.isPersonal ? "text-(--primary)" : "text-(--muted-fg)"}`} />
               {folder.isPersonal ? "Обычная папка (с продажей)" : "Для себя (без продажи)"}
             </button>
             <button
@@ -705,30 +705,30 @@ export function Sidebar({
   ];
 
   return (
-    <aside className="flex flex-col w-[248px] shrink-0 h-full px-4 pt-[18px] pb-4 gap-1 select-none">
+    <aside className="flex flex-col w-62 shrink-0 h-full px-4 pt-4.5 pb-4 gap-1 select-none">
       {/* Brand */}
-      <div className="relative pb-[14px] pl-1" ref={brandMenuRef}>
+      <div className="relative pb-3.5 pl-1" ref={brandMenuRef}>
         <button
           type="button"
           onClick={() => setBrandMenuOpen((v) => !v)}
           className="w-full flex items-center gap-2.5 text-left group cursor-pointer"
         >
-          <div className="bg-[var(--primary)] p-1.5 rounded-[8px] shrink-0 text-[var(--primary-foreground)]">
+          <div className="bg-(--primary) p-1.5 rounded-[8px] shrink-0 text-(--primary-foreground)">
             <Package className="size-4" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[14px] font-semibold leading-tight text-foreground truncate">
               China Manager
             </p>
-            <p className="text-[11px] leading-tight text-[var(--subtle-fg)] truncate">
+            <p className="text-[11px] leading-tight text-(--subtle-fg) truncate">
               Pinduoduo → OLX
             </p>
           </div>
-          <ChevronDown className="size-3.5 text-[var(--muted-fg)] group-hover:text-foreground transition-colors shrink-0" />
+          <ChevronDown className="size-3.5 text-(--muted-fg) group-hover:text-foreground transition-colors shrink-0" />
         </button>
 
         {brandMenuOpen && (
-          <div className="absolute left-1 right-0 top-12 z-50 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]">
+          <div className="absolute left-1 right-0 top-12 z-50 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[12px]">
             {onOpenPriceModal && (
               <button
                 type="button"
@@ -737,9 +737,9 @@ export function Sidebar({
                   onCloseMobile?.();
                   onOpenPriceModal();
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
               >
-                <Coins className="size-3.5 text-[var(--primary)]" />
+                <Coins className="size-3.5 text-(--primary)" />
                 Управление ценами
               </button>
             )}
@@ -749,9 +749,9 @@ export function Sidebar({
                 setBrandMenuOpen(false);
                 window.location.reload();
               }}
-              className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+              className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
             >
-              <RefreshCw className="size-3.5 text-[var(--muted-fg)]" />
+              <RefreshCw className="size-3.5 text-(--muted-fg)" />
               Обновить данные
             </button>
           </div>
@@ -760,26 +760,26 @@ export function Sidebar({
 
       {/* Search (Ctrl+K) */}
       {onSearchQueryChange ? (
-        <div className="flex items-center gap-2 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[8px] pl-2.5 pr-2 py-[7px] focus-within:border-[var(--primary)]/60 transition-colors">
-          <Search className="size-3.5 text-[var(--subtle-fg)] shrink-0" />
+        <div className="flex items-center gap-2 bg-(--surface) border border-(--border-subtle) rounded-[8px] pl-2.5 pr-2 py-1.75 focus-within:border-(--primary)/60 transition-colors">
+          <Search className="size-3.5 text-(--subtle-fg) shrink-0" />
           <input
             ref={searchInputRef}
             type="text"
             value={searchQuery || ""}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder="Поиск товаров…"
-            className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-[var(--subtle-fg)] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-(--subtle-fg) focus:outline-none"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => onSearchQueryChange("")}
-              className="text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+              className="text-(--muted-fg) hover:text-foreground cursor-pointer"
             >
               <X className="size-3.5" />
             </button>
           ) : (
-            <span className="bg-[var(--surface-3)] px-1.5 py-px rounded-[4px] font-mono-num text-[10px] font-medium text-[var(--muted-fg)] shrink-0">
+            <span className="bg-(--surface-3) px-1.5 py-px rounded-[4px] font-mono-num text-[10px] font-medium text-(--muted-fg) shrink-0">
               Ctrl K
             </span>
           )}
@@ -788,13 +788,13 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => onOpenCommandSearch?.()}
-          className="flex items-center gap-2 bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 rounded-[8px] pl-2.5 pr-2 py-[7px] w-full text-left transition-colors cursor-pointer"
+          className="flex items-center gap-2 bg-(--surface) border border-(--border-subtle) hover:border-(--primary)/50 rounded-[8px] pl-2.5 pr-2 py-1.75 w-full text-left transition-colors cursor-pointer"
         >
-          <Search className="size-3.5 text-[var(--subtle-fg)] shrink-0" />
-          <span className="flex-1 text-[13px] text-[var(--subtle-fg)] truncate">
+          <Search className="size-3.5 text-(--subtle-fg) shrink-0" />
+          <span className="flex-1 text-[13px] text-(--subtle-fg) truncate">
             Поиск товаров…
           </span>
-          <span className="bg-[var(--surface-3)] px-1.5 py-px rounded-[4px] font-mono-num text-[10px] font-medium text-[var(--muted-fg)] shrink-0">
+          <span className="bg-(--surface-3) px-1.5 py-px rounded-[4px] font-mono-num text-[10px] font-medium text-(--muted-fg) shrink-0">
             Ctrl K
           </span>
         </button>
@@ -814,8 +814,8 @@ export function Sidebar({
               onClick={() => navigateSection(item.id)}
               className={`flex items-center gap-2.5 px-2.5 py-2 rounded-[8px] w-full text-left transition-colors cursor-pointer ${
                 isActive
-                  ? "bg-[var(--surface-3)] text-foreground"
-                  : "text-[var(--muted-fg)] hover:bg-[var(--surface)] hover:text-foreground"
+                  ? "bg-(--surface-3) text-foreground"
+                  : "text-(--muted-fg) hover:bg-(--surface) hover:text-foreground"
               }`}
             >
               <Icon className="size-4 shrink-0" />
@@ -826,8 +826,8 @@ export function Sidebar({
                 <span
                   className={`font-mono-num text-[12px] font-medium ${
                     item.badgeAccent
-                      ? "text-[var(--primary)]"
-                      : "text-[var(--subtle-fg)]"
+                      ? "text-(--primary)"
+                      : "text-(--subtle-fg)"
                   }`}
                 >
                   {item.badge}
@@ -842,14 +842,14 @@ export function Sidebar({
 
       {/* Folders Header */}
       <div className="flex items-center px-2.5 pb-1">
-        <span className="flex-1 text-[11px] font-medium tracking-[0.66px] text-[var(--subtle-fg)] uppercase">
+        <span className="flex-1 text-[11px] font-medium tracking-[0.66px] text-(--subtle-fg) uppercase">
           ПАПКИ
         </span>
         <button
           type="button"
           onClick={() => setIsCreatingFolder(true)}
           title="Создать папку"
-          className="p-0.5 rounded text-[var(--subtle-fg)] hover:text-foreground hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+          className="p-0.5 rounded text-(--subtle-fg) hover:text-foreground hover:bg-(--surface-2) transition-colors cursor-pointer"
         >
           <Plus className="size-3.5" />
         </button>
@@ -859,7 +859,7 @@ export function Sidebar({
       {isCreatingFolder && (
         <form
           onSubmit={handleCreateFolder}
-          className="flex items-center gap-1 px-2 py-1 mb-1 rounded-[8px] bg-[var(--surface)] border border-[var(--primary)]/50"
+          className="flex items-center gap-1 px-2 py-1 mb-1 rounded-[8px] bg-(--surface) border border-(--primary)/50"
         >
           <input
             autoFocus
@@ -872,11 +872,11 @@ export function Sidebar({
               }
             }}
             placeholder="Название папки…"
-            className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-[var(--subtle-fg)] outline-none"
+            className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-(--subtle-fg) outline-none"
           />
           <button
             type="submit"
-            className="p-1 rounded hover:bg-[var(--surface-2)] text-[var(--success)] cursor-pointer"
+            className="p-1 rounded hover:bg-(--surface-2) text-(--success) cursor-pointer"
           >
             <Check className="size-3.5" />
           </button>
@@ -886,7 +886,7 @@ export function Sidebar({
               setIsCreatingFolder(false);
               setNewFolderName("");
             }}
-            className="p-1 rounded hover:bg-[var(--surface-2)] text-[var(--muted-fg)] cursor-pointer"
+            className="p-1 rounded hover:bg-(--surface-2) text-(--muted-fg) cursor-pointer"
           >
             <X className="size-3.5" />
           </button>
@@ -894,7 +894,7 @@ export function Sidebar({
       )}
 
       {/* Folders List */}
-      <div className="flex-1 overflow-y-auto no-scrollbar space-y-0.5 min-h-[120px]">
+      <div className="flex-1 overflow-y-auto no-scrollbar space-y-0.5 min-h-30">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -939,16 +939,16 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => setWsSettingsOpen(true)}
-          className="mt-2 w-full text-left rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--primary)]/40 px-3 py-2 transition-colors cursor-pointer"
+          className="mt-2 w-full text-left rounded-sm border border-(--border-subtle) bg-(--surface) hover:border-(--primary)/40 px-3 py-2 transition-colors cursor-pointer"
           title="Изменить пароль, БД и ключи Cloudinary"
         >
           <div className="flex items-center gap-2">
-            <Sliders className="size-3.5 shrink-0 text-[var(--primary)]" />
+            <Sliders className="size-3.5 shrink-0 text-(--primary)" />
             <span className="flex-1 text-[12px] font-medium text-foreground">
               Настройки пространства
             </span>
           </div>
-          <p className="text-[11px] text-[var(--subtle-fg)] mt-0.5 truncate">
+          <p className="text-[11px] text-(--subtle-fg) mt-0.5 truncate">
             БД, Cloudinary и пароль
           </p>
         </button>
@@ -959,16 +959,16 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => setAiKeysOpen(true)}
-          className="mt-2 w-full text-left rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--primary)]/40 px-3 py-2 transition-colors cursor-pointer"
+          className="mt-2 w-full text-left rounded-sm border border-(--border-subtle) bg-(--surface) hover:border-(--primary)/40 px-3 py-2 transition-colors cursor-pointer"
           title="Настроить Google Gemini и резервные API-ключи"
         >
           <div className="flex items-center gap-2">
-            <KeyRound className="size-3.5 shrink-0 text-[var(--primary)]" />
+            <KeyRound className="size-3.5 shrink-0 text-(--primary)" />
             <span className="flex-1 text-[12px] font-medium text-foreground">
               AI и ключи API
             </span>
           </div>
-          <p className="text-[11px] text-[var(--subtle-fg)] mt-0.5 truncate">
+          <p className="text-[11px] text-(--subtle-fg) mt-0.5 truncate">
             Google Gemini в приложении
           </p>
         </button>
@@ -979,10 +979,10 @@ export function Sidebar({
         <button
           type="button"
           onClick={handleToggleGuestMode}
-          className={`mt-2 w-full text-left rounded-[10px] border px-3 py-2.5 transition-colors cursor-pointer ${
+          className={`mt-2 w-full text-left rounded-sm border px-3 py-2.5 transition-colors cursor-pointer ${
             hideLocked
-              ? "bg-[var(--warning)]/10 border-[var(--warning)]/40"
-              : "bg-[var(--surface)] border-[var(--border-subtle)] hover:border-[var(--primary)]/40"
+              ? "bg-(--warning)/10 border-(--warning)/40"
+              : "bg-(--surface) border-(--border-subtle) hover:border-(--primary)/40"
           }`}
           title={
             hideLocked
@@ -993,19 +993,19 @@ export function Sidebar({
           <div className="flex items-center gap-2">
             <Users
               className={`size-3.5 shrink-0 ${
-                hideLocked ? "text-[var(--warning)]" : "text-foreground"
+                hideLocked ? "text-(--warning)" : "text-foreground"
               }`}
             />
             <span className="flex-1 text-[12px] font-medium text-foreground">
               Гостевой доступ
             </span>
             {hideLocked && (
-              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--warning)]/20 text-[var(--warning)]">
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-(--warning)/20 text-(--warning)">
                 Превью
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[var(--subtle-fg)] mt-1 truncate">
+          <p className="text-[11px] text-(--subtle-fg) mt-1 truncate">
             Гость видит {guestVisibleCount}{" "}
             {pluralizeRu(guestVisibleCount, "папку", "папки", "папок")} с
             иконкой
@@ -1015,14 +1015,14 @@ export function Sidebar({
 
       {/* Theme Switcher */}
       <div className="flex items-center justify-between px-2.5 py-2 mt-1">
-        <span className="text-[12px] text-[var(--muted-fg)]">Тема</span>
+        <span className="text-[12px] text-(--muted-fg)">Тема</span>
         <ThemeDots />
       </div>
 
       {/* Profile Footer */}
       <div className="flex items-center gap-2.5 pt-2 px-1.5">
-        <div className="size-[30px] rounded-full bg-[var(--primary)]/18 flex items-center justify-center shrink-0">
-          <span className="text-[13px] font-semibold text-[var(--primary)]">
+        <div className="size-7.5 rounded-full bg-(--primary)/18 flex items-center justify-center shrink-0">
+          <span className="text-[13px] font-semibold text-(--primary)">
             {isCustomWorkspace
               ? (workspaceName || "П").slice(0, 1).toUpperCase()
               : isAdmin
@@ -1038,7 +1038,7 @@ export function Sidebar({
                 ? "Платон"
                 : "Никита"}
           </p>
-          <p className="text-[11px] text-[var(--subtle-fg)] leading-tight truncate">
+          <p className="text-[11px] text-(--subtle-fg) leading-tight truncate">
             {isCustomWorkspace
               ? "Своё пространство"
               : isAdmin
@@ -1050,9 +1050,9 @@ export function Sidebar({
           type="button"
           onClick={logout}
           title="Выйти из аккаунта"
-          className="p-1.5 rounded-[7px] text-[var(--muted-fg)] hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shrink-0"
+          className="p-1.5 rounded-[7px] text-(--muted-fg) hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shrink-0"
         >
-          <LogOut className="size-[15px]" />
+          <LogOut className="size-3.75" />
         </button>
       </div>
 

@@ -40,7 +40,7 @@ export function ThemeDots() {
             aria-label={`Тема: ${opt.label}`}
             className={`size-4 rounded-full transition-all cursor-pointer border ${
               isActive
-                ? "scale-110 ring-2 ring-offset-2 ring-offset-[var(--bg-app)]"
+                ? "scale-110 ring-2 ring-offset-2 ring-offset-(--bg-app)"
                 : "opacity-80 hover:opacity-100 hover:scale-105"
             }`}
             style={{

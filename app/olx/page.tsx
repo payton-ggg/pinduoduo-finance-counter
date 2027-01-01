@@ -16,7 +16,7 @@ export default async function OlxPage() {
     <AuthGate>
       <AppShell
         activeSection="olx"
-        panelClassName="!p-0 overflow-hidden h-[calc(100vh-56px)] lg:h-[calc(100vh-16px)] flex flex-col"
+        panelClassName="p-0! overflow-hidden h-[calc(100vh-56px)] lg:h-[calc(100vh-16px)] flex flex-col"
       >
         <Suspense fallback={<OlxContentSkeleton />}>
           <OlxHub globalRate={rate} />

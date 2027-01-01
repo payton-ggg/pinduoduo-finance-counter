@@ -621,17 +621,17 @@ export function AiImportClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold text-foreground flex items-center gap-2">
-            <Sparkles className="size-5 text-[var(--primary)]" />
+            <Sparkles className="size-5 text-(--primary)" />
             AI-импорт товаров
           </h1>
-          <p className="text-[13px] text-[var(--muted-fg)] mt-0.5">
+          <p className="text-[13px] text-(--muted-fg) mt-0.5">
             Закиньте один или несколько скриншотов, дайте указания — AI обрежет
             фото, оценит вес и заполнит всё за вас
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[9px] bg-[var(--surface)] border border-[var(--border-subtle)] text-[12px] font-mono-num text-[var(--muted-fg)]">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[9px] bg-(--surface) border border-(--border-subtle) text-[12px] font-mono-num text-(--muted-fg)">
             <span>¥ {rateCNY.toFixed(2)} ₴</span>
             <span className="opacity-40">·</span>
             <span>$ {rateUSD.toFixed(2)} ₴</span>
@@ -640,9 +640,9 @@ export function AiImportClient({
           <button
             type="button"
             onClick={() => setAiKeysOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[9px] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[13px] font-medium text-foreground cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[9px] bg-(--surface) border border-(--border-subtle) hover:border-(--primary)/50 text-[13px] font-medium text-foreground cursor-pointer"
           >
-            <KeyRound className="size-4 text-[var(--primary)]" />
+            <KeyRound className="size-4 text-(--primary)" />
             API-ключи и модель
           </button>
         </div>
@@ -659,7 +659,7 @@ export function AiImportClient({
               addFilesToQueue(Array.from(e.dataTransfer.files || []));
             }}
             onClick={() => fileInputRef.current?.click()}
-            className="rounded-[14px] border border-dashed border-[var(--border-subtle)] hover:border-[var(--primary)]/60 bg-[var(--surface)] p-6 text-center transition-colors cursor-pointer space-y-2.5"
+            className="rounded-lg border border-dashed border-(--border-subtle) hover:border-(--primary)/60 bg-(--surface) p-6 text-center transition-colors cursor-pointer space-y-2.5"
           >
             <input
               ref={fileInputRef}
@@ -672,25 +672,25 @@ export function AiImportClient({
                 e.target.value = "";
               }}
             />
-            <div className="mx-auto size-11 rounded-[10px] bg-[var(--surface-2)] flex items-center justify-center text-[var(--primary)]">
+            <div className="mx-auto size-11 rounded-sm bg-(--surface-2) flex items-center justify-center text-(--primary)">
               <Upload className="size-5" />
             </div>
             <div>
               <p className="text-[13px] font-medium text-foreground">
                 Нажмите, перетащите скриншоты или вставьте (Ctrl+V)
               </p>
-              <p className="text-[12px] text-[var(--subtle-fg)] mt-0.5">
+              <p className="text-[12px] text-(--subtle-fg) mt-0.5">
                 Можно добавить сразу пачку — каждое фото получит номер (#1, #2…)
               </p>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[11px] text-[var(--muted-fg)]">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-(--surface-2) border border-(--border-subtle) text-[11px] text-(--muted-fg)">
               <Clipboard className="size-3" />
               Поддерживается вставка из буфера обмена
             </div>
           </div>
 
           {queue.length > 0 && (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3">
+            <div className="rounded-lg border border-(--border-subtle) bg-(--surface) p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-foreground">
                   Очередь скриншотов ({queue.length})
@@ -701,7 +701,7 @@ export function AiImportClient({
                     queue.forEach((q) => URL.revokeObjectURL(q.previewUrl));
                     setQueue([]);
                   }}
-                  className="text-[12px] text-[var(--muted-fg)] hover:text-destructive cursor-pointer"
+                  className="text-[12px] text-(--muted-fg) hover:text-destructive cursor-pointer"
                 >
                   Очистить всё
                 </button>
@@ -711,7 +711,7 @@ export function AiImportClient({
                 {queue.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="flex gap-3 p-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)]"
+                    className="flex gap-3 p-2.5 rounded-sm border border-(--border-subtle) bg-(--surface-2)"
                   >
                     <div className="relative size-16 rounded-[8px] overflow-hidden shrink-0 bg-black/20">
                       <img
@@ -726,13 +726,13 @@ export function AiImportClient({
 
                     <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
                       <div className="flex items-start justify-between gap-1">
-                        <span className="text-[11px] text-[var(--muted-fg)] truncate">
+                        <span className="text-[11px] text-(--muted-fg) truncate">
                           {item.file.name}
                         </span>
                         <button
                           type="button"
                           onClick={() => removeFromQueue(item.id)}
-                          className="p-0.5 text-[var(--subtle-fg)] hover:text-destructive cursor-pointer shrink-0"
+                          className="p-0.5 text-(--subtle-fg) hover:text-destructive cursor-pointer shrink-0"
                         >
                           <X className="size-3.5" />
                         </button>
@@ -749,7 +749,7 @@ export function AiImportClient({
                           );
                         }}
                         placeholder="Пометка (напр. вес 1 кг)…"
-                        className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface)] px-2 py-1 text-[11px] text-foreground placeholder:text-[var(--subtle-fg)] outline-none focus:border-[var(--primary)]"
+                        className="w-full rounded-[6px] border border-(--border-subtle) bg-(--surface) px-2 py-1 text-[11px] text-foreground placeholder:text-(--subtle-fg) outline-none focus:border-(--primary)"
                       />
                     </div>
                   </div>
@@ -760,20 +760,20 @@ export function AiImportClient({
         </div>
 
         {/* Right: Settings & Instructions */}
-        <div className="lg:col-span-5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-5 space-y-4 h-fit">
+        <div className="lg:col-span-5 rounded-lg border border-(--border-subtle) bg-(--surface) p-5 space-y-4 h-fit">
           <h2 className="text-[14px] font-semibold text-foreground">
             Параметры и указания для AI
           </h2>
 
           <div className="grid grid-cols-2 gap-3 text-[12px]">
             <div className="col-span-2">
-              <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+              <label className="block text-[11px] text-(--muted-fg) mb-1">
                 Папка
               </label>
               <select
                 value={targetFolderId}
                 onChange={(e) => setTargetFolderId(e.target.value)}
-                className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-foreground outline-none focus:border-(--primary)"
               >
                 {initialFolders.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -784,7 +784,7 @@ export function AiImportClient({
             </div>
 
             <div>
-              <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+              <label className="block text-[11px] text-(--muted-fg) mb-1">
                 Доставка
               </label>
               <select
@@ -792,7 +792,7 @@ export function AiImportClient({
                 onChange={(e) =>
                   setShippingChoice(e.target.value as ShippingChoice)
                 }
-                className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-2 text-foreground outline-none focus:border-(--primary)"
               >
                 <option value="auto">Авто (AI по весу)</option>
                 <option value="sea">Всё Море ($7.3/кг)</option>
@@ -802,7 +802,7 @@ export function AiImportClient({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+                <label className="block text-[11px] text-(--muted-fg) mb-1">
                   Запас (г)
                 </label>
                 <input
@@ -811,11 +811,11 @@ export function AiImportClient({
                   min="0"
                   value={weightBuffer}
                   onChange={(e) => setWeightBuffer(e.target.value)}
-                  className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-2 text-foreground outline-none focus:border-(--primary)"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+                <label className="block text-[11px] text-(--muted-fg) mb-1">
                   Наценка (×)
                 </label>
                 <input
@@ -824,13 +824,13 @@ export function AiImportClient({
                   min="1"
                   value={markup}
                   onChange={(e) => setMarkup(e.target.value)}
-                  className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-2 text-foreground outline-none focus:border-(--primary)"
                 />
               </div>
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-[12px] text-[var(--muted-fg)] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-[12px] text-(--muted-fg) cursor-pointer">
             <input
               type="checkbox"
               checked={autoCrop}
@@ -841,7 +841,7 @@ export function AiImportClient({
           </label>
 
           <div className="space-y-2">
-            <label className="block text-[11px] text-[var(--muted-fg)]">
+            <label className="block text-[11px] text-(--muted-fg)">
               Указания для нейросети (необязательно)
             </label>
             <textarea
@@ -849,7 +849,7 @@ export function AiImportClient({
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
               placeholder="Например: 2 и 3 фото объедини в один костюм, все джинсы морем, ракетка весит 1 кг…"
-              className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-[12px] text-foreground placeholder:text-[var(--subtle-fg)] outline-none focus:border-[var(--primary)] resize-none"
+              className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-[12px] text-foreground placeholder:text-(--subtle-fg) outline-none focus:border-(--primary) resize-none"
             />
             <div className="flex flex-wrap gap-1.5">
               {[
@@ -866,7 +866,7 @@ export function AiImportClient({
                       prev.trim() ? `${prev.trim()}, ${hint.toLowerCase()}` : hint,
                     )
                   }
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border-subtle)] text-[11px] text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] bg-(--surface-2) hover:bg-(--surface-3) border border-(--border-subtle) text-[11px] text-(--muted-fg) hover:text-foreground cursor-pointer"
                 >
                   <Plus className="size-2.5" />
                   {hint}
@@ -880,7 +880,7 @@ export function AiImportClient({
               type="button"
               onClick={handleStartBackgroundJob}
               disabled={isStartingBg || isAnalyzing || isSaving || queue.length === 0}
-              className="w-full py-2.5 px-4 rounded-[9px] bg-[var(--primary)] hover:opacity-90 text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-opacity"
+              className="w-full py-2.5 px-4 rounded-[9px] bg-(--primary) hover:opacity-90 text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-opacity"
             >
               {isStartingBg ? (
                 <>
@@ -899,7 +899,7 @@ export function AiImportClient({
               type="button"
               onClick={handleAnalyze}
               disabled={isAnalyzing || isStartingBg || isSaving || queue.length === 0}
-              className="w-full py-2 px-4 rounded-[9px] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border-subtle)] text-[12px] font-medium text-foreground disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-2 px-4 rounded-[9px] bg-(--surface-2) hover:bg-(--surface-3) border border-(--border-subtle) text-[12px] font-medium text-foreground disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 transition-colors"
             >
               {isAnalyzing ? (
                 <>
@@ -913,7 +913,7 @@ export function AiImportClient({
           </div>
 
           {bgSuccessMsg && (
-            <div className="flex items-start gap-2 text-[12px] text-[var(--success)] bg-[var(--success)]/10 border border-[var(--success)]/25 rounded-[9px] px-3 py-2.5">
+            <div className="flex items-start gap-2 text-[12px] text-(--success) bg-(--success)/10 border border-(--success)/25 rounded-[9px] px-3 py-2.5">
               <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
               <span>{bgSuccessMsg}</span>
             </div>
@@ -929,9 +929,9 @@ export function AiImportClient({
                 <button
                   type="button"
                   onClick={() => setAiKeysOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border-subtle)] text-[11px] font-medium text-foreground hover:border-[var(--primary)]/50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-(--surface) border border-(--border-subtle) text-[11px] font-medium text-foreground hover:border-(--primary)/50 cursor-pointer"
                 >
-                  <KeyRound className="size-3 text-[var(--primary)]" />
+                  <KeyRound className="size-3 text-(--primary)" />
                   Настроить API-ключи
                 </button>
               )}
@@ -942,10 +942,10 @@ export function AiImportClient({
 
       {/* Background Jobs History */}
       {jobs.length > 0 && (
-        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3">
+        <div className="rounded-lg border border-(--border-subtle) bg-(--surface) p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Clock className="size-4 text-[var(--primary)]" />
+              <Clock className="size-4 text-(--primary)" />
               <h2 className="text-[14px] font-semibold text-foreground">
                 Фоновые задачи ({jobs.length})
               </h2>
@@ -961,7 +961,7 @@ export function AiImportClient({
                   });
                   loadJobs();
                 }}
-                className="text-[12px] text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                className="text-[12px] text-(--muted-fg) hover:text-foreground cursor-pointer"
               >
                 Очистить завершённые
               </button>
@@ -972,14 +972,14 @@ export function AiImportClient({
             {jobs.map((job) => (
               <div
                 key={job.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[12px]"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-(--border-subtle) bg-(--surface-2) px-3.5 py-2.5 text-[12px]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {(job.status === "pending" || job.status === "processing") && (
-                    <Loader2 className="size-4 animate-spin text-[var(--primary)] shrink-0" />
+                    <Loader2 className="size-4 animate-spin text-(--primary) shrink-0" />
                   )}
                   {job.status === "done" && (
-                    <CheckCircle2 className="size-4 text-[var(--success)] shrink-0" />
+                    <CheckCircle2 className="size-4 text-(--success) shrink-0" />
                   )}
                   {job.status === "error" && (
                     <AlertCircle className="size-4 text-destructive shrink-0" />
@@ -995,7 +995,7 @@ export function AiImportClient({
                       {job.status === "error" &&
                         (job.errorMessage || "Ошибка обработки")}
                     </p>
-                    <p className="text-[11px] text-[var(--subtle-fg)] truncate">
+                    <p className="text-[11px] text-(--subtle-fg) truncate">
                       Папка: {job.folderName}
                       {job.provider ? ` · ${job.provider}` : ""}
                     </p>
@@ -1006,7 +1006,7 @@ export function AiImportClient({
                   <button
                     type="button"
                     onClick={() => router.push(`/?folderId=${job.folderId}`)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[11px] font-medium text-foreground cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-(--surface) border border-(--border-subtle) hover:border-(--primary)/50 text-[11px] font-medium text-foreground cursor-pointer shrink-0"
                   >
                     Открыть папку
                     <ExternalLink className="size-3" />
@@ -1021,14 +1021,14 @@ export function AiImportClient({
       {/* Reviewed Products */}
       {reviewedProducts.length > 0 && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-(--border-subtle)">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 text-[var(--success)]" />
+              <CheckCircle2 className="size-4 text-(--success)" />
               <h2 className="text-[15px] font-semibold text-foreground">
                 Распознано товаров: {reviewedProducts.length}
               </h2>
               {providerUsed && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--muted-fg)]">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-(--surface-2) border border-(--border-subtle) text-(--muted-fg)">
                   {providerUsed}
                 </span>
               )}
@@ -1038,7 +1038,7 @@ export function AiImportClient({
               type="button"
               onClick={handleSaveAll}
               disabled={isSaving}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-[var(--success)] hover:opacity-90 text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-(--success) hover:opacity-90 text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
             >
               {isSaving ? (
                 <>
@@ -1058,7 +1058,7 @@ export function AiImportClient({
             {reviewedProducts.map((prod) => (
               <div
                 key={prod.id}
-                className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-4 space-y-3"
+                className="rounded-lg border border-(--border-subtle) bg-(--surface) p-4 space-y-3"
               >
                 <div className="flex items-start gap-4">
                   <div className="flex gap-2 shrink-0">
@@ -1067,14 +1067,14 @@ export function AiImportClient({
                         key={idx}
                         src={url}
                         alt={prod.name}
-                        className="size-16 rounded-[9px] object-cover border border-[var(--border-subtle)]"
+                        className="size-16 rounded-[9px] object-cover border border-(--border-subtle)"
                       />
                     ))}
                   </div>
 
                   <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider text-[var(--subtle-fg)] mb-1">
+                      <label className="block text-[10px] uppercase tracking-wider text-(--subtle-fg) mb-1">
                         Название
                       </label>
                       <input
@@ -1088,11 +1088,11 @@ export function AiImportClient({
                             ),
                           );
                         }}
-                        className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-1.5 text-[13px] font-medium text-foreground outline-none focus:border-[var(--primary)]"
+                        className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-3 py-1.5 text-[13px] font-medium text-foreground outline-none focus:border-(--primary)"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider text-[var(--subtle-fg)] mb-1">
+                      <label className="block text-[10px] uppercase tracking-wider text-(--subtle-fg) mb-1">
                         Секция
                       </label>
                       <select
@@ -1105,7 +1105,7 @@ export function AiImportClient({
                             ),
                           );
                         }}
-                        className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                        className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-1.5 text-[12px] text-foreground outline-none focus:border-(--primary)"
                       >
                         <option value="">Авто / Без секции</option>
                         {PRODUCT_SECTIONS.map((s) => (
@@ -1116,7 +1116,7 @@ export function AiImportClient({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase tracking-wider text-[var(--subtle-fg)] mb-1">
+                      <label className="block text-[10px] uppercase tracking-wider text-(--subtle-fg) mb-1">
                         Запрос Pinduoduo
                       </label>
                       <input
@@ -1132,7 +1132,7 @@ export function AiImportClient({
                             ),
                           );
                         }}
-                        className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                        className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-(--primary)"
                       />
                     </div>
                   </div>
@@ -1145,7 +1145,7 @@ export function AiImportClient({
                       )
                     }
                     title="Удалить из списка"
-                    className="p-1.5 rounded-[8px] text-[var(--subtle-fg)] hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
+                    className="p-1.5 rounded-[8px] text-(--subtle-fg) hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -1156,16 +1156,16 @@ export function AiImportClient({
                   {prod.variants.map((v, vIdx) => (
                     <div
                       key={vIdx}
-                      className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-[10px] bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[12px]"
+                      className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2.5 rounded-sm bg-(--surface-2) border border-(--border-subtle) text-[12px]"
                     >
                       <div className="col-span-2 sm:col-span-1">
-                        <span className="text-[11px] font-medium text-[var(--muted-fg)]">
+                        <span className="text-[11px] font-medium text-(--muted-fg)">
                           {v.label}
                         </span>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] text-[var(--subtle-fg)]">
+                        <label className="block text-[10px] text-(--subtle-fg)">
                           Закупка (¥)
                         </label>
                         <input
@@ -1180,12 +1180,12 @@ export function AiImportClient({
                               parseFloat(e.target.value) || 0,
                             )
                           }
-                          className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface)] px-2 py-1 font-mono-num text-foreground outline-none"
+                          className="w-full rounded-[6px] border border-(--border-subtle) bg-(--surface) px-2 py-1 font-mono-num text-foreground outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] text-[var(--subtle-fg)]">
+                        <label className="block text-[10px] text-(--subtle-fg)">
                           Вес (г)
                         </label>
                         <input
@@ -1200,12 +1200,12 @@ export function AiImportClient({
                               parseInt(e.target.value, 10) || 0,
                             )
                           }
-                          className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface)] px-2 py-1 font-mono-num text-foreground outline-none"
+                          className="w-full rounded-[6px] border border-(--border-subtle) bg-(--surface) px-2 py-1 font-mono-num text-foreground outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] text-[var(--subtle-fg)]">
+                        <label className="block text-[10px] text-(--subtle-fg)">
                           Доставка
                         </label>
                         <select
@@ -1218,7 +1218,7 @@ export function AiImportClient({
                               e.target.value as "air" | "sea",
                             )
                           }
-                          className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface)] px-2 py-1 text-foreground outline-none"
+                          className="w-full rounded-[6px] border border-(--border-subtle) bg-(--surface) px-2 py-1 text-foreground outline-none"
                         >
                           <option value="sea">Море</option>
                           <option value="air">Авиа</option>
@@ -1226,16 +1226,16 @@ export function AiImportClient({
                       </div>
 
                       <div>
-                        <label className="block text-[10px] text-[var(--subtle-fg)]">
+                        <label className="block text-[10px] text-(--subtle-fg)">
                           Дост. (₴)
                         </label>
-                        <div className="px-2 py-1 font-mono-num text-[var(--muted-fg)]">
+                        <div className="px-2 py-1 font-mono-num text-(--muted-fg)">
                           {v.shippingUA.toFixed(2)} ₴
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] text-[var(--subtle-fg)]">
+                        <label className="block text-[10px] text-(--subtle-fg)">
                           Продажа (₴)
                         </label>
                         <input
@@ -1249,7 +1249,7 @@ export function AiImportClient({
                               parseFloat(e.target.value) || 0,
                             )
                           }
-                          className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface)] px-2 py-1 font-mono-num font-semibold text-foreground outline-none"
+                          className="w-full rounded-[6px] border border-(--border-subtle) bg-(--surface) px-2 py-1 font-mono-num font-semibold text-foreground outline-none"
                         />
                       </div>
                     </div>

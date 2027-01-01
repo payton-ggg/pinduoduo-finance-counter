@@ -159,22 +159,22 @@ export function QuickSaleModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold text-foreground">
               Отметить продажу
             </h2>
-            <p className="text-[12px] text-[var(--muted-fg)] truncate">
+            <p className="text-[12px] text-(--muted-fg) truncate">
               {productName}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+            className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -183,14 +183,14 @@ export function QuickSaleModal({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {selectableVariants.length > 1 && (
             <div className="space-y-1.5">
-              <label className="text-[12px] font-medium text-[var(--muted-fg)] flex items-center gap-1.5">
+              <label className="text-[12px] font-medium text-(--muted-fg) flex items-center gap-1.5">
                 <Layers className="size-3.5" />
                 Версия товара
               </label>
               <select
                 value={selectedVariantId}
                 onChange={(e) => handleVariantChange(e.target.value)}
-                className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-foreground focus:outline-none focus:border-[var(--primary)]"
+                className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-[13px] text-foreground focus:outline-none focus:border-(--primary)"
               >
                 {selectableVariants.map((v, idx) => (
                   <option key={v.id || idx} value={v.id || ""}>
@@ -206,7 +206,7 @@ export function QuickSaleModal({
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-[12px] font-medium text-[var(--muted-fg)]">
+                <label className="text-[12px] font-medium text-(--muted-fg)">
                   Сумма за 1 шт (₴)
                 </label>
                 {selectedVariant?.priceInUA ? (
@@ -215,8 +215,8 @@ export function QuickSaleModal({
                     onClick={toggleCommission}
                     className={`text-[11px] font-medium cursor-pointer transition-colors ${
                       withoutCommission
-                        ? "text-[var(--success)]"
-                        : "text-[var(--primary)] hover:underline"
+                        ? "text-(--success)"
+                        : "text-(--primary) hover:underline"
                     }`}
                   >
                     {withoutCommission ? "С комиссией OLX" : "Без комиссии OLX"}
@@ -230,13 +230,13 @@ export function QuickSaleModal({
                 value={unitAmount}
                 onChange={(e) => setUnitAmount(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 font-mono-num text-[14px] text-foreground focus:outline-none focus:border-[var(--primary)]"
+                className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 font-mono-num text-[14px] text-foreground focus:outline-none focus:border-(--primary)"
                 autoFocus
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[12px] font-medium text-[var(--muted-fg)]">
+              <label className="text-[12px] font-medium text-(--muted-fg)">
                 Кол-во
               </label>
               <input
@@ -247,14 +247,14 @@ export function QuickSaleModal({
                 onChange={(e) =>
                   setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))
                 }
-                className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 font-mono-num text-[14px] text-foreground focus:outline-none focus:border-[var(--primary)]"
+                className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 font-mono-num text-[14px] text-foreground focus:outline-none focus:border-(--primary)"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-[10px] bg-[var(--surface-2)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-[13px]">
-            <span className="text-[var(--muted-fg)]">Итого к зачислению</span>
-            <span className="font-mono-num font-semibold text-[var(--success)]">
+          <div className="flex items-center justify-between rounded-sm bg-(--surface-2) border border-(--border-subtle) px-3.5 py-2.5 text-[13px]">
+            <span className="text-(--muted-fg)">Итого к зачислению</span>
+            <span className="font-mono-num font-semibold text-(--success)">
               {formatUAH(totalAmount, totalAmount % 1 === 0 ? 0 : 2)}
             </span>
           </div>
@@ -270,14 +270,14 @@ export function QuickSaleModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[13px] font-medium text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+              className="px-3.5 py-2 rounded-[9px] border border-(--border-subtle) bg-(--surface-2) text-[13px] font-medium text-(--muted-fg) hover:text-foreground cursor-pointer"
             >
               Отмена
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-[var(--primary)] text-[var(--primary-foreground)] text-[13px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-(--primary) text-(--primary-foreground) text-[13px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? (
                 <Loader2 className="size-4 animate-spin" />

@@ -542,7 +542,7 @@ export function ProductOverviewClient({
                         <span className="flex items-center justify-center h-8 w-8 rounded-xl bg-primary/10 text-primary text-sm font-black shrink-0">
                           {i + 1}
                         </span>
-                        <span className="font-bold text-base text-foreground truncate max-w-[260px]">
+                        <span className="font-bold text-base text-foreground truncate max-w-65">
                           {v.pddSearchQuery || `Версия ${i + 1}`}
                         </span>
                         {v.isIncluded === false && (

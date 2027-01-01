@@ -110,19 +110,19 @@ export function WorkspaceSettingsModal({
       onClick={() => !saving && onClose()}
     >
       <div
-        className="w-full max-w-lg rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
           <div className="flex items-center gap-2.5">
-            <div className="size-7 rounded-[8px] bg-[var(--primary)]/15 flex items-center justify-center text-[var(--primary)]">
+            <div className="size-7 rounded-[8px] bg-(--primary)/15 flex items-center justify-center text-(--primary)">
               <Sliders className="size-4" />
             </div>
             <div>
               <h2 className="text-[15px] font-semibold text-foreground">
                 Настройки пространства
               </h2>
-              <p className="text-[11px] text-[var(--subtle-fg)]">
+              <p className="text-[11px] text-(--subtle-fg)">
                 Пароль сайта, база данных PostgreSQL и Cloudinary
               </p>
             </div>
@@ -130,7 +130,7 @@ export function WorkspaceSettingsModal({
           <button
             type="button"
             onClick={() => !saving && onClose()}
-            className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+            className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -138,15 +138,15 @@ export function WorkspaceSettingsModal({
 
         <form onSubmit={handleSave} className="p-5 space-y-3.5 text-[12px]">
           {loading ? (
-            <div className="py-8 flex items-center justify-center gap-2 text-[13px] text-[var(--muted-fg)]">
-              <Loader2 className="size-4 animate-spin text-[var(--primary)]" />
+            <div className="py-8 flex items-center justify-center gap-2 text-[13px] text-(--muted-fg)">
+              <Loader2 className="size-4 animate-spin text-(--primary)" />
               Загружаем настройки…
             </div>
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[11px] text-[var(--muted-fg)]">
+                  <label className="text-[11px] text-(--muted-fg)">
                     Название пространства
                   </label>
                   <input
@@ -154,11 +154,11 @@ export function WorkspaceSettingsModal({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                    className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-foreground outline-none focus:border-(--primary)"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] text-[var(--muted-fg)]">
+                  <label className="text-[11px] text-(--muted-fg)">
                     Новый пароль (если нужно сменить)
                   </label>
                   <div className="relative">
@@ -167,12 +167,12 @@ export function WorkspaceSettingsModal({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Оставьте пустым"
-                      className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] pl-3 pr-8 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                      className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) pl-3 pr-8 py-2 text-foreground outline-none focus:border-(--primary)"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--subtle-fg)] cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-(--subtle-fg) cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="size-3.5" />
@@ -185,7 +185,7 @@ export function WorkspaceSettingsModal({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] text-[var(--muted-fg)]">
+                <label className="text-[11px] text-(--muted-fg)">
                   PostgreSQL Database URL
                 </label>
                 <input
@@ -193,13 +193,13 @@ export function WorkspaceSettingsModal({
                   required
                   value={databaseUrl}
                   onChange={(e) => setDatabaseUrl(e.target.value)}
-                  className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 font-mono-num text-foreground outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 font-mono-num text-foreground outline-none focus:border-(--primary)"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="space-y-1">
-                  <label className="text-[11px] text-[var(--muted-fg)]">
+                  <label className="text-[11px] text-(--muted-fg)">
                     Cloudinary Name
                   </label>
                   <input
@@ -207,11 +207,11 @@ export function WorkspaceSettingsModal({
                     required
                     value={cloudinaryCloudName}
                     onChange={(e) => setCloudinaryCloudName(e.target.value)}
-                    className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                    className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-2 text-foreground outline-none focus:border-(--primary)"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] text-[var(--muted-fg)]">
+                  <label className="text-[11px] text-(--muted-fg)">
                     API Key
                   </label>
                   <input
@@ -219,11 +219,11 @@ export function WorkspaceSettingsModal({
                     required
                     value={cloudinaryApiKey}
                     onChange={(e) => setCloudinaryApiKey(e.target.value)}
-                    className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                    className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-2 text-foreground outline-none focus:border-(--primary)"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] text-[var(--muted-fg)]">
+                  <label className="text-[11px] text-(--muted-fg)">
                     Новый API Secret
                   </label>
                   <div className="relative">
@@ -232,12 +232,12 @@ export function WorkspaceSettingsModal({
                       value={cloudinaryApiSecret}
                       onChange={(e) => setCloudinaryApiSecret(e.target.value)}
                       placeholder="••••"
-                      className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] pl-2.5 pr-7 py-2 text-foreground outline-none focus:border-[var(--primary)]"
+                      className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) pl-2.5 pr-7 py-2 text-foreground outline-none focus:border-(--primary)"
                     />
                     <button
                       type="button"
                       onClick={() => setShowSecret((v) => !v)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--subtle-fg)] cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-(--subtle-fg) cursor-pointer"
                     >
                       {showSecret ? (
                         <EyeOff className="size-3" />
@@ -259,7 +259,7 @@ export function WorkspaceSettingsModal({
           )}
 
           {successMsg && (
-            <div className="flex items-start gap-2 text-[var(--success)] bg-[var(--success)]/10 border border-[var(--success)]/25 rounded-[8px] px-3 py-2">
+            <div className="flex items-start gap-2 text-(--success) bg-(--success)/10 border border-(--success)/25 rounded-[8px] px-3 py-2">
               <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
@@ -270,14 +270,14 @@ export function WorkspaceSettingsModal({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-4 py-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[13px] font-medium text-foreground cursor-pointer"
+              className="px-4 py-2 rounded-[9px] border border-(--border-subtle) bg-(--surface-2) text-[13px] font-medium text-foreground cursor-pointer"
             >
               Закрыть
             </button>
             <button
               type="submit"
               disabled={saving || loading}
-              className="px-4 py-2 rounded-[9px] bg-[var(--primary)] hover:opacity-90 text-white text-[13px] font-medium disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-[9px] bg-(--primary) hover:opacity-90 text-white text-[13px] font-medium disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
             >
               {saving && <Loader2 className="size-3.5 animate-spin" />}
               Сохранить

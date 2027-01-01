@@ -90,14 +90,14 @@ export function Summary({
           onClick={() => {
             if (profitDeficit > 0) setShowBreakEven(true);
           }}
-          className={`rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-[21px] py-[19px] flex flex-col justify-between min-h-[180px] transition-colors ${
+          className={`rounded-lg border border-(--border-subtle) bg-(--surface) px-5.25 py-4.75 flex flex-col justify-between min-h-45 transition-colors ${
             profitDeficit > 0
-              ? "cursor-pointer hover:border-[var(--primary)]/40"
+              ? "cursor-pointer hover:border-(--primary)/40"
               : ""
           }`}
         >
-          <div className="flex items-center gap-2 text-[var(--muted-fg)]">
-            <Wallet className="size-[15px]" />
+          <div className="flex items-center gap-2 text-(--muted-fg)">
+            <Wallet className="size-3.75" />
             <span className="text-[13px] font-medium">Вложено в товар</span>
           </div>
 
@@ -107,14 +107,14 @@ export function Summary({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[12px]">
-              <span className="text-[var(--muted-fg)]">Окупаемость</span>
+              <span className="text-(--muted-fg)">Окупаемость</span>
               <span className="font-mono-num font-medium text-foreground">
                 {summary.paybackPercent.toFixed(0)}%
               </span>
             </div>
-            <div className="h-[6px] w-full rounded-full bg-[var(--surface-3)] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-(--surface-3) overflow-hidden">
               <div
-                className="h-full rounded-full bg-[var(--primary)] transition-all duration-500"
+                className="h-full rounded-full bg-(--primary) transition-all duration-500"
                 style={{
                   width: `${
                     summary.paybackPercent > 0
@@ -124,7 +124,7 @@ export function Summary({
                 }}
               />
             </div>
-            <p className="text-[12px] text-[var(--subtle-fg)] truncate">
+            <p className="text-[12px] text-(--subtle-fg) truncate">
               Возвращено {formatUAH(Math.round(summary.totalIncome))} из{" "}
               {formatUAH(Math.round(summary.totalSpent))}
             </p>
@@ -132,19 +132,19 @@ export function Summary({
         </div>
 
         {/* KPI 2: Прибыль */}
-        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-[21px] py-[19px] flex flex-col justify-between min-h-[180px]">
-          <div className="flex items-center gap-2 text-[var(--muted-fg)]">
-            <TrendingUp className="size-[15px]" />
+        <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5.25 py-4.75 flex flex-col justify-between min-h-45">
+          <div className="flex items-center gap-2 text-(--muted-fg)">
+            <TrendingUp className="size-3.75" />
             <span className="text-[13px] font-medium">Прибыль</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 my-2">
             <div className="space-y-1">
-              <p className="text-[12px] text-[var(--muted-fg)]">Фактическая</p>
+              <p className="text-[12px] text-(--muted-fg)">Фактическая</p>
               <p
                 className={`font-mono-num text-[24px] lg:text-[28px] font-semibold leading-none ${
                   summary.actualProfit > 0
-                    ? "text-[var(--success)]"
+                    ? "text-(--success)"
                     : "text-foreground"
                 }`}
               >
@@ -152,14 +152,14 @@ export function Summary({
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-[12px] text-[var(--muted-fg)]">
+              <p className="text-[12px] text-(--muted-fg)">
                 Прогноз, чистыми
               </p>
               <p
                 className={`font-mono-num text-[24px] lg:text-[28px] font-semibold leading-none ${
                   summary.totalProjectedProfit >= 0
-                    ? "text-[var(--success)]"
-                    : "text-[var(--warning)]"
+                    ? "text-(--success)"
+                    : "text-(--warning)"
                 }`}
               >
                 {formatUAH(Math.round(summary.totalProjectedProfit), 0, true)}
@@ -171,8 +171,8 @@ export function Summary({
             <span
               className={`inline-flex items-center px-2 py-0.5 rounded-full font-mono-num text-[11px] font-medium ${
                 summary.projectedRoi >= 0
-                  ? "bg-[var(--success)]/15 text-[var(--success)]"
-                  : "bg-[var(--warning)]/15 text-[var(--warning)]"
+                  ? "bg-(--success)/15 text-(--success)"
+                  : "bg-(--warning)/15 text-(--warning)"
               }`}
             >
               ROI{" "}
@@ -182,22 +182,22 @@ export function Summary({
               })}
               %
             </span>
-            <span className="text-[12px] text-[var(--subtle-fg)]">
+            <span className="text-[12px] text-(--subtle-fg)">
               если продать все остатки
             </span>
           </div>
         </div>
 
         {/* KPI 3: Склад */}
-        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-[21px] py-[19px] flex flex-col justify-between min-h-[180px]">
-          <div className="flex items-center gap-2 text-[var(--muted-fg)]">
-            <Package className="size-[15px]" />
+        <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5.25 py-4.75 flex flex-col justify-between min-h-45">
+          <div className="flex items-center gap-2 text-(--muted-fg)">
+            <Package className="size-3.75" />
             <span className="text-[13px] font-medium">Склад</span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 my-2">
             <div className="space-y-1">
-              <p className="text-[12px] text-[var(--muted-fg)]">Продано</p>
+              <p className="text-[12px] text-(--muted-fg)">Продано</p>
               <p className="font-mono-num text-[24px] lg:text-[28px] font-semibold text-foreground leading-none">
                 {summary.totalSoldUnits} шт
               </p>
@@ -208,13 +208,13 @@ export function Summary({
               disabled={!onOpenPriceModal}
               className="space-y-1 text-left group cursor-pointer disabled:cursor-default"
             >
-              <p className="text-[12px] text-[var(--muted-fg)] group-hover:text-foreground transition-colors">
+              <p className="text-[12px] text-(--muted-fg) group-hover:text-foreground transition-colors">
                 Без цены продажи
               </p>
               <p
                 className={`font-mono-num text-[24px] lg:text-[28px] font-semibold leading-none ${
                   summary.noPriceCount > 0
-                    ? "text-[var(--warning)]"
+                    ? "text-(--warning)"
                     : "text-foreground"
                 }`}
               >
@@ -225,7 +225,7 @@ export function Summary({
           </div>
 
           <div className="space-y-2.5">
-            <div className="flex items-center gap-[2px] h-[6px] w-full rounded-full overflow-hidden bg-[var(--surface-3)]">
+            <div className="flex items-center gap-0.5 h-1.5 w-full rounded-full overflow-hidden bg-(--surface-3)">
               {summary.folderDistribution.map((seg) => (
                 <div
                   key={seg.folderId}
@@ -238,7 +238,7 @@ export function Summary({
                 />
               ))}
             </div>
-            <p className="text-[12px] text-[var(--subtle-fg)]">
+            <p className="text-[12px] text-(--subtle-fg)">
               {summary.productCount}{" "}
               {pluralizeRu(summary.productCount, "товар", "товара", "товаров")} в{" "}
               {summary.folderCount}{" "}
@@ -255,12 +255,12 @@ export function Summary({
           onClick={() => setShowBreakEven(false)}
         >
           <div
-            className="w-full max-w-lg rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+            className="w-full max-w-lg rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-[var(--primary)]" />
+                <Sparkles className="size-4 text-(--primary)" />
                 <h3 className="text-[15px] font-semibold text-foreground">
                   План выхода в ноль
                 </h3>
@@ -268,15 +268,15 @@ export function Summary({
               <button
                 type="button"
                 onClick={() => setShowBreakEven(false)}
-                className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+                className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
               >
                 <X className="size-4" />
               </button>
             </div>
 
             <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-              <div className="flex items-center justify-between rounded-[10px] bg-[var(--surface-2)] border border-[var(--border-subtle)] px-4 py-3 text-[13px]">
-                <span className="text-[var(--muted-fg)]">
+              <div className="flex items-center justify-between rounded-sm bg-(--surface-2) border border-(--border-subtle) px-4 py-3 text-[13px]">
+                <span className="text-(--muted-fg)">
                   Осталось до окупаемости
                 </span>
                 <span className="font-mono-num font-semibold text-foreground">
@@ -289,16 +289,16 @@ export function Summary({
                   {breakEvenPlan.plan.map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between px-3.5 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[13px]"
+                      className="flex items-center justify-between px-3.5 py-2.5 rounded-sm border border-(--border-subtle) bg-(--surface-2) text-[13px]"
                     >
                       <span className="truncate pr-3 text-foreground">
                         {item.name}
                       </span>
                       <div className="flex items-center gap-3 shrink-0 font-mono-num">
-                        <span className="text-[var(--primary)] font-medium">
+                        <span className="text-(--primary) font-medium">
                           {item.count} шт
                         </span>
-                        <span className="text-[var(--muted-fg)]">
+                        <span className="text-(--muted-fg)">
                           +{formatUAH(Math.round(item.total))}
                         </span>
                       </div>
@@ -306,7 +306,7 @@ export function Summary({
                   ))}
                 </div>
               ) : (
-                <p className="text-[13px] text-[var(--subtle-fg)] text-center py-4">
+                <p className="text-[13px] text-(--subtle-fg) text-center py-4">
                   Нет товаров с указанной ценой и остатком на складе.
                 </p>
               )}

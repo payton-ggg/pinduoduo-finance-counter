@@ -355,12 +355,12 @@ export function ScreenshotImportModal({
       onClick={() => !isLoading && onClose()}
     >
       <div
-        className="w-full max-w-md rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
           <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-[var(--primary)]" />
+            <Sparkles className="size-4 text-(--primary)" />
             <h2 className="text-[15px] font-semibold text-foreground">
               AI-импорт со скриншота
             </h2>
@@ -371,14 +371,14 @@ export function ScreenshotImportModal({
               onClick={() => setAiKeysOpen(true)}
               disabled={isLoading}
               title="Настроить API-ключи"
-              className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+              className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
             >
               <KeyRound className="size-4" />
             </button>
             <button
               type="button"
               onClick={() => !isLoading && onClose()}
-              className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+              className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
             >
               <X className="size-4" />
             </button>
@@ -389,7 +389,7 @@ export function ScreenshotImportModal({
           {/* AI Settings */}
           <div className="grid grid-cols-2 gap-3 text-[12px]">
             <div>
-              <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+              <label className="block text-[11px] text-(--muted-fg) mb-1">
                 Доставка
               </label>
               <select
@@ -398,7 +398,7 @@ export function ScreenshotImportModal({
                   setShippingChoice(e.target.value as ShippingChoice)
                 }
                 disabled={isLoading}
-                className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-foreground outline-none"
+                className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-1.5 text-foreground outline-none"
               >
                 <option value="auto">Авто (AI по весу)</option>
                 <option value="sea">Море ($7.3/кг)</option>
@@ -406,7 +406,7 @@ export function ScreenshotImportModal({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+              <label className="block text-[11px] text-(--muted-fg) mb-1">
                 Наценка (× от себест.)
               </label>
               <input
@@ -416,21 +416,21 @@ export function ScreenshotImportModal({
                 value={markup}
                 onChange={(e) => setMarkup(e.target.value)}
                 disabled={isLoading}
-                className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-foreground outline-none"
+                className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-1.5 text-foreground outline-none"
               />
             </div>
           </div>
 
           {folders.length > 0 && (
             <div className="text-[12px]">
-              <label className="block text-[11px] text-[var(--muted-fg)] mb-1">
+              <label className="block text-[11px] text-(--muted-fg) mb-1">
                 Папка
               </label>
               <select
                 value={targetFolderId}
                 onChange={(e) => setTargetFolderId(e.target.value)}
                 disabled={isLoading}
-                className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-foreground outline-none"
+                className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface-2) px-2.5 py-1.5 text-foreground outline-none"
               >
                 {folders.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -441,7 +441,7 @@ export function ScreenshotImportModal({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-4 text-[12px] text-[var(--muted-fg)]">
+          <div className="flex flex-wrap items-center gap-4 text-[12px] text-(--muted-fg)">
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -474,7 +474,7 @@ export function ScreenshotImportModal({
               if (dropped.length > 0) processFiles(dropped);
             }}
             onClick={() => !isLoading && fileInputRef.current?.click()}
-            className="border border-dashed border-[var(--border-subtle)] hover:border-[var(--primary)]/60 rounded-[12px] bg-[var(--surface-2)] p-7 text-center transition-colors cursor-pointer space-y-3"
+            className="border border-dashed border-(--border-subtle) hover:border-(--primary)/60 rounded-md bg-(--surface-2) p-7 text-center transition-colors cursor-pointer space-y-3"
           >
             <input
               ref={fileInputRef}
@@ -491,26 +491,26 @@ export function ScreenshotImportModal({
 
             {isLoading ? (
               <div className="flex flex-col items-center gap-2.5">
-                <Loader2 className="size-7 animate-spin text-[var(--primary)]" />
+                <Loader2 className="size-7 animate-spin text-(--primary)" />
                 <p className="text-[13px] font-medium text-foreground">
                   {progressText || "AI обрабатывает…"}
                 </p>
               </div>
             ) : (
               <>
-                <div className="mx-auto size-11 rounded-[10px] bg-[var(--surface-3)] flex items-center justify-center text-[var(--primary)]">
+                <div className="mx-auto size-11 rounded-sm bg-(--surface-3) flex items-center justify-center text-(--primary)">
                   <Upload className="size-5" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-[13px] font-medium text-foreground">
                     Нажмите, перетащите (можно пачкой) или Ctrl+V
                   </p>
-                  <p className="text-[12px] text-[var(--subtle-fg)]">
+                  <p className="text-[12px] text-(--subtle-fg)">
                     Google Gemini обрежет фото, определит вес (+100г), цену и
                     рассчитает продажу
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border-subtle)] text-[11px] text-[var(--muted-fg)]">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-(--surface) border border-(--border-subtle) text-[11px] text-(--muted-fg)">
                   <Clipboard className="size-3" />
                   1 скриншот → форма · 2+ скриншотов → автосоздание
                 </div>
@@ -528,9 +528,9 @@ export function ScreenshotImportModal({
                 <button
                   type="button"
                   onClick={() => setAiKeysOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[var(--surface)] border border-[var(--border-subtle)] text-[11px] font-medium text-foreground hover:border-[var(--primary)]/50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-(--surface) border border-(--border-subtle) text-[11px] font-medium text-foreground hover:border-(--primary)/50 cursor-pointer"
                 >
-                  <KeyRound className="size-3 text-[var(--primary)]" />
+                  <KeyRound className="size-3 text-(--primary)" />
                   Настроить API-ключи
                 </button>
               )}

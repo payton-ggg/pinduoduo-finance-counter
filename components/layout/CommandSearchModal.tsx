@@ -77,11 +77,11 @@ export function CommandSearchModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-[var(--border-subtle)]">
-          <Search className="size-4 text-[var(--muted-fg)] shrink-0" />
+        <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-(--border-subtle)">
+          <Search className="size-4 text-(--muted-fg) shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -95,21 +95,21 @@ export function CommandSearchModal({
               }
             }}
             placeholder="Быстрый поиск товара или папки…"
-            className="flex-1 bg-transparent text-[14px] text-foreground placeholder:text-[var(--subtle-fg)] focus:outline-none"
+            className="flex-1 bg-transparent text-[14px] text-foreground placeholder:text-(--subtle-fg) focus:outline-none"
           />
-          {loading && <Loader2 className="size-4 animate-spin text-[var(--muted-fg)]" />}
+          {loading && <Loader2 className="size-4 animate-spin text-(--muted-fg)" />}
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-[6px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+            className="p-1 rounded-[6px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) transition-colors cursor-pointer"
           >
             <X className="size-4" />
           </button>
         </div>
 
-        <div className="max-h-[340px] overflow-y-auto p-1.5">
+        <div className="max-h-85 overflow-y-auto p-1.5">
           {results.length === 0 ? (
-            <div className="py-8 text-center text-[13px] text-[var(--subtle-fg)]">
+            <div className="py-8 text-center text-[13px] text-(--subtle-fg)">
               Ничего не найдено
             </div>
           ) : (
@@ -124,9 +124,9 @@ export function CommandSearchModal({
                     router.push(`/product/${item.id}`);
                     onClose();
                   }}
-                  className="w-full flex items-center gap-3 px-2.5 py-2 rounded-[8px] text-left hover:bg-[var(--surface-2)] transition-colors group cursor-pointer"
+                  className="w-full flex items-center gap-3 px-2.5 py-2 rounded-[8px] text-left hover:bg-(--surface-2) transition-colors group cursor-pointer"
                 >
-                  <div className="size-9 rounded-[7px] bg-[var(--surface-2)] border border-[var(--border-subtle)] overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="size-9 rounded-[7px] bg-(--surface-2) border border-(--border-subtle) overflow-hidden shrink-0 flex items-center justify-center">
                     {thumb ? (
                       <img
                         src={thumb}
@@ -134,14 +134,14 @@ export function CommandSearchModal({
                         className="size-full object-cover"
                       />
                     ) : (
-                      <Package className="size-4 text-[var(--subtle-fg)]" />
+                      <Package className="size-4 text-(--subtle-fg)" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-medium text-foreground truncate">
                       {item.name}
                     </p>
-                    <div className="flex items-center gap-2 text-[11px] text-[var(--muted-fg)]">
+                    <div className="flex items-center gap-2 text-[11px] text-(--muted-fg)">
                       {folderName && (
                         <span className="inline-flex items-center gap-1.5">
                           <span
@@ -154,11 +154,11 @@ export function CommandSearchModal({
                         </span>
                       )}
                       {item.archive ? (
-                        <span className="text-[var(--warning)]">Архив</span>
+                        <span className="text-(--warning)">Архив</span>
                       ) : null}
                     </div>
                   </div>
-                  <ArrowRight className="size-3.5 text-[var(--subtle-fg)] opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight className="size-3.5 text-(--subtle-fg) opacity-0 group-hover:opacity-100 transition-opacity" />
                 </button>
               );
             })

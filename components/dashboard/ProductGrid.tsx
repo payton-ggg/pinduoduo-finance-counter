@@ -40,11 +40,11 @@ export function ProductGrid({
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="rounded-[14px] border border-dashed border-[var(--border-subtle)] bg-[var(--surface)]/40 py-14 text-center space-y-1.5">
+      <div className="rounded-lg border border-dashed border-(--border-subtle) bg-(--surface)/40 py-14 text-center space-y-1.5">
         <p className="text-[14px] font-medium text-foreground">
           Товары не найдены
         </p>
-        <p className="text-[12px] text-[var(--subtle-fg)]">
+        <p className="text-[12px] text-(--subtle-fg)">
           Измените фильтр папки, поисковый запрос или добавьте новый товар
         </p>
       </div>

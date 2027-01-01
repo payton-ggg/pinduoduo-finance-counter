@@ -44,13 +44,13 @@ interface AiKeysModalProps {
 function SourceBadge({ status }: { status?: KeyStatus }) {
   if (!status || !status.configured) {
     return (
-      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--subtle-fg)]">
+      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-(--surface-3) text-(--subtle-fg)">
         Не задан
       </span>
     );
   }
   return (
-    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--success)]/15 text-[var(--success)]">
+    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-(--success)/15 text-(--success)">
       {status.source === "db" ? "В приложении" : "Из .env"} · {status.masked}
     </span>
   );
@@ -249,19 +249,19 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
       onClick={() => !saving && !testing && onClose()}
     >
       <div
-        className="w-full max-w-lg rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
           <div className="flex items-center gap-2.5">
-            <div className="size-7 rounded-[8px] bg-[var(--primary)]/15 flex items-center justify-center text-[var(--primary)]">
+            <div className="size-7 rounded-[8px] bg-(--primary)/15 flex items-center justify-center text-(--primary)">
               <KeyRound className="size-4" />
             </div>
             <div>
               <h2 className="text-[15px] font-semibold text-foreground">
                 Настройки AI и API-ключи
               </h2>
-              <p className="text-[11px] text-[var(--subtle-fg)]">
+              <p className="text-[11px] text-(--subtle-fg)">
                 Ключи сохраняются в базе данных приложения, .env не нужен
               </p>
             </div>
@@ -269,7 +269,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
           <button
             type="button"
             onClick={() => !saving && !testing && onClose()}
-            className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+            className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -277,17 +277,17 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
 
         <form onSubmit={handleSave} className="p-5 space-y-4">
           {loading ? (
-            <div className="py-8 flex items-center justify-center gap-2 text-[13px] text-[var(--muted-fg)]">
-              <Loader2 className="size-4 animate-spin text-[var(--primary)]" />
+            <div className="py-8 flex items-center justify-center gap-2 text-[13px] text-(--muted-fg)">
+              <Loader2 className="size-4 animate-spin text-(--primary)" />
               Загружаем статус ключей…
             </div>
           ) : (
             <>
               {/* Primary: Google Gemini */}
-              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-4 space-y-3">
+              <div className="rounded-md border border-(--border-subtle) bg-(--surface-2) p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="size-4 text-[var(--primary)]" />
+                    <Sparkles className="size-4 text-(--primary)" />
                     <span className="text-[13px] font-semibold text-foreground">
                       Google Gemini API
                     </span>
@@ -306,12 +306,12 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                           ? "Введите новый ключ для замены…"
                           : "AIzaSy…"
                       }
-                      className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] pl-3 pr-9 py-2 text-[13px] text-foreground placeholder:text-[var(--subtle-fg)] outline-none focus:border-[var(--primary)]"
+                      className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface) pl-3 pr-9 py-2 text-[13px] text-foreground placeholder:text-(--subtle-fg) outline-none focus:border-(--primary)"
                     />
                     <button
                       type="button"
                       onClick={() => setShowGemini((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--subtle-fg)] hover:text-foreground cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-(--subtle-fg) hover:text-foreground cursor-pointer"
                       title={showGemini ? "Скрыть" : "Показать"}
                     >
                       {showGemini ? (
@@ -326,7 +326,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                     type="button"
                     onClick={handleTestGemini}
                     disabled={testing || (!geminiKey.trim() && !status?.gemini.configured)}
-                    className="px-3 py-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-3)] text-[12px] font-medium text-foreground disabled:opacity-50 cursor-pointer shrink-0 flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-[8px] border border-(--border-subtle) bg-(--surface) hover:bg-(--surface-3) text-[12px] font-medium text-foreground disabled:opacity-50 cursor-pointer shrink-0 flex items-center gap-1.5"
                   >
                     {testing && <Loader2 className="size-3 animate-spin" />}
                     Проверить
@@ -338,7 +338,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                       onClick={() => handleClearKey("geminiApiKey")}
                       disabled={saving}
                       title="Удалить сохранённый ключ"
-                      className="p-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-destructive/15 text-[var(--muted-fg)] hover:text-destructive cursor-pointer shrink-0"
+                      className="p-2 rounded-[8px] border border-(--border-subtle) bg-(--surface) hover:bg-destructive/15 text-(--muted-fg) hover:text-destructive cursor-pointer shrink-0"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -347,7 +347,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
 
                 <div className="space-y-1.5 pt-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] text-[var(--muted-fg)]">
+                    <label className="text-[11px] text-(--muted-fg)">
                       Модель Google Gemini{" "}
                       {availableModels.length > 0 &&
                         `(${availableModels.length} доступно)`}
@@ -359,7 +359,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                         loadingModels ||
                         (!geminiKey.trim() && !status?.gemini.configured)
                       }
-                      className="inline-flex items-center gap-1 text-[11px] text-[var(--primary)] hover:underline disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] text-(--primary) hover:underline disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw
                         className={`size-3 ${loadingModels ? "animate-spin" : ""}`}
@@ -371,7 +371,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                     value={selectedModel}
                     onChange={(e) => setSelectedModel(e.target.value)}
                     disabled={loadingModels}
-                    className="w-full rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                    className="w-full rounded-[8px] border border-(--border-subtle) bg-(--surface) px-3 py-2 text-[12px] text-foreground outline-none focus:border-(--primary)"
                   >
                     <option value="auto">
                       Авто (gemini-2.5-flash → flash-lite → 2.0-flash)
@@ -388,13 +388,13 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[var(--subtle-fg)]">
+                <div className="flex items-center justify-between text-[11px] text-(--subtle-fg)">
                   <span>Используется для распознавания скриншотов, фото и веса</span>
                   <a
                     href="https://aistudio.google.com/apikey"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--primary)] hover:underline"
+                    className="inline-flex items-center gap-1 text-(--primary) hover:underline"
                   >
                     Получить ключ
                     <ExternalLink className="size-3" />
@@ -403,11 +403,11 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
               </div>
 
               {/* Optional Fallbacks */}
-              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 overflow-hidden">
+              <div className="rounded-md border border-(--border-subtle) bg-(--surface-2)/60 overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setShowFallbacks((v) => !v)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-[12px] font-medium text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                  className="w-full flex items-center justify-between px-4 py-2.5 text-[12px] font-medium text-(--muted-fg) hover:text-foreground cursor-pointer"
                 >
                   <span>Резервные провайдеры (IO.net, OpenAI, OpenRouter)</span>
                   <ChevronDown
@@ -416,10 +416,10 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                 </button>
 
                 {showFallbacks && (
-                  <div className="px-4 pb-4 pt-1 space-y-3 border-t border-[var(--border-subtle)]">
+                  <div className="px-4 pb-4 pt-1 space-y-3 border-t border-(--border-subtle)">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] text-[var(--muted-fg)]">
+                        <label className="text-[11px] text-(--muted-fg)">
                           IO.net API Key
                         </label>
                         <SourceBadge status={status?.ioNet} />
@@ -430,13 +430,13 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                           value={ioNetKey}
                           onChange={(e) => setIoNetKey(e.target.value)}
                           placeholder="Введите ключ IO.net…"
-                          className="flex-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                          className="flex-1 rounded-[8px] border border-(--border-subtle) bg-(--surface) px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-(--primary)"
                         />
                         {status?.ioNet.source === "db" && (
                           <button
                             type="button"
                             onClick={() => handleClearKey("ioNetApiKey")}
-                            className="p-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:text-destructive cursor-pointer"
+                            className="p-1.5 rounded-[8px] border border-(--border-subtle) bg-(--surface) hover:text-destructive cursor-pointer"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -446,7 +446,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] text-[var(--muted-fg)]">
+                        <label className="text-[11px] text-(--muted-fg)">
                           OpenAI API Key
                         </label>
                         <SourceBadge status={status?.openai} />
@@ -457,13 +457,13 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                           value={openaiKey}
                           onChange={(e) => setOpenaiKey(e.target.value)}
                           placeholder="sk-…"
-                          className="flex-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                          className="flex-1 rounded-[8px] border border-(--border-subtle) bg-(--surface) px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-(--primary)"
                         />
                         {status?.openai.source === "db" && (
                           <button
                             type="button"
                             onClick={() => handleClearKey("openaiApiKey")}
-                            className="p-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:text-destructive cursor-pointer"
+                            className="p-1.5 rounded-[8px] border border-(--border-subtle) bg-(--surface) hover:text-destructive cursor-pointer"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -473,7 +473,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] text-[var(--muted-fg)]">
+                        <label className="text-[11px] text-(--muted-fg)">
                           OpenRouter API Key
                         </label>
                         <SourceBadge status={status?.openrouter} />
@@ -484,13 +484,13 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
                           value={openrouterKey}
                           onChange={(e) => setOpenrouterKey(e.target.value)}
                           placeholder="sk-or-…"
-                          className="flex-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-[var(--primary)]"
+                          className="flex-1 rounded-[8px] border border-(--border-subtle) bg-(--surface) px-3 py-1.5 text-[12px] text-foreground outline-none focus:border-(--primary)"
                         />
                         {status?.openrouter.source === "db" && (
                           <button
                             type="button"
                             onClick={() => handleClearKey("openrouterApiKey")}
-                            className="p-1.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface)] hover:text-destructive cursor-pointer"
+                            className="p-1.5 rounded-[8px] border border-(--border-subtle) bg-(--surface) hover:text-destructive cursor-pointer"
                           >
                             <Trash2 className="size-3.5" />
                           </button>
@@ -511,7 +511,7 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
           )}
 
           {successMsg && (
-            <div className="flex items-start gap-2 text-[12px] text-[var(--success)] bg-[var(--success)]/10 border border-[var(--success)]/25 rounded-[8px] px-3 py-2.5">
+            <div className="flex items-start gap-2 text-[12px] text-(--success) bg-(--success)/10 border border-(--success)/25 rounded-[8px] px-3 py-2.5">
               <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
@@ -522,14 +522,14 @@ export function AiKeysModal({ isOpen, onClose }: AiKeysModalProps) {
               type="button"
               onClick={onClose}
               disabled={saving || testing}
-              className="px-4 py-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[13px] font-medium text-foreground cursor-pointer"
+              className="px-4 py-2 rounded-[9px] border border-(--border-subtle) bg-(--surface-2) hover:bg-(--surface-3) text-[13px] font-medium text-foreground cursor-pointer"
             >
               Закрыть
             </button>
             <button
               type="submit"
               disabled={saving || loading}
-              className="px-4 py-2 rounded-[9px] bg-[var(--primary)] hover:opacity-90 text-[13px] font-medium text-white disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-[9px] bg-(--primary) hover:opacity-90 text-[13px] font-medium text-white disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
             >
               {saving && <Loader2 className="size-3.5 animate-spin" />}
               Сохранить ключи

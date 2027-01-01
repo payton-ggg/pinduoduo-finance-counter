@@ -56,7 +56,7 @@ import { SectionIcon } from "@/components/dashboard/SectionIcon";
 const ProductForm = dynamic(() => import("./ProductForm"), {
   loading: () => (
     <div className="flex items-center justify-center p-12">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--primary)]" />
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-(--primary)" />
     </div>
   ),
   ssr: false,
@@ -376,36 +376,36 @@ export function ProductPageClient({
 
   return (
     <AppShell activeSection="products">
-      <div className="space-y-5 max-w-[1320px] mx-auto">
+      <div className="space-y-5 max-w-330 mx-auto">
         {/* Breadcrumbs */}
         <div className="flex items-center gap-2 text-[13px] flex-wrap">
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="p-1.5 rounded-[7px] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-foreground transition-colors cursor-pointer"
+            className="p-1.5 rounded-[7px] bg-(--surface-2) hover:bg-(--surface-3) text-foreground transition-colors cursor-pointer"
             title="Назад к товарам"
           >
             <ArrowLeft className="size-3.5" />
           </button>
           <Link
             href="/"
-            className="text-[var(--muted-fg)] hover:text-foreground transition-colors"
+            className="text-(--muted-fg) hover:text-foreground transition-colors"
           >
             Товары
           </Link>
           {localProduct?.folder && (
             <>
-              <ChevronRight className="size-3.5 text-[var(--subtle-fg)]" />
+              <ChevronRight className="size-3.5 text-(--subtle-fg)" />
               <Link
                 href={`/?folderId=${localProduct.folder.id}`}
-                className="text-[var(--muted-fg)] hover:text-foreground transition-colors"
+                className="text-(--muted-fg) hover:text-foreground transition-colors"
               >
                 {localProduct.folder.name}
               </Link>
             </>
           )}
-          <ChevronRight className="size-3.5 text-[var(--subtle-fg)]" />
-          <span className="text-foreground font-medium truncate max-w-[260px]">
+          <ChevronRight className="size-3.5 text-(--subtle-fg)" />
+          <span className="text-foreground font-medium truncate max-w-65">
             {localProduct?.name}
           </span>
         </div>
@@ -432,7 +432,7 @@ export function ProductPageClient({
                   {localProduct.folder.name}
                 </span>
               )}
-              <label className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--muted-fg)] hover:border-[var(--primary)]/40 transition-colors cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-(--surface-2) border border-(--border-subtle) text-(--muted-fg) hover:border-(--primary)/40 transition-colors cursor-pointer">
                 <SectionIcon
                   section={effectiveSection}
                   className="size-3 shrink-0"
@@ -448,14 +448,14 @@ export function ProductPageClient({
                   }
                   className="bg-transparent text-[12px] font-medium text-foreground outline-none cursor-pointer"
                 >
-                  <option value="" className="bg-[var(--surface)] text-foreground">
+                  <option value="" className="bg-(--surface) text-foreground">
                     {sectionMeta ? `Авто: ${sectionMeta.label}` : "Без секции"}
                   </option>
                   {PRODUCT_SECTIONS.map((sec) => (
                     <option
                       key={sec.key}
                       value={sec.key}
-                      className="bg-[var(--surface)] text-foreground"
+                      className="bg-(--surface) text-foreground"
                     >
                       {sec.label}
                     </option>
@@ -463,25 +463,25 @@ export function ProductPageClient({
                 </select>
               </label>
               {createdDateStr && (
-                <span className="inline-flex items-center gap-1.5 text-[var(--subtle-fg)]">
-                  <Calendar className="size-[13px]" />
+                <span className="inline-flex items-center gap-1.5 text-(--subtle-fg)">
+                  <Calendar className="size-3.25" />
                   Добавлен {createdDateStr}
                 </span>
               )}
               {localProduct?.folder?.isPersonal && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--primary)]/12 text-[var(--primary)] font-medium">
-                  <User className="size-[13px]" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-(--primary)/12 text-(--primary) font-medium">
+                  <User className="size-3.25" />
                   Для себя
                 </span>
               )}
               {localProduct?.folder?.allowedForSecondPassword && (
-                <span className="inline-flex items-center gap-1.5 text-[var(--subtle-fg)]">
-                  <Users className="size-[13px]" />
+                <span className="inline-flex items-center gap-1.5 text-(--subtle-fg)">
+                  <Users className="size-3.25" />
                   Видно гостю
                 </span>
               )}
               {localProduct?.archive ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-(--warning)/15 text-(--warning) font-medium">
                   В архиве
                 </span>
               ) : null}
@@ -494,24 +494,24 @@ export function ProductPageClient({
               <button
                 type="button"
                 onClick={() => setResearchOpen((v) => !v)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
               >
-                <ExternalLink className="size-[15px] text-[var(--muted-fg)]" />
+                <ExternalLink className="size-3.75 text-(--muted-fg)" />
                 <span>Исследовать</span>
-                <ChevronDown className="size-3.5 text-[var(--muted-fg)]" />
+                <ChevronDown className="size-3.5 text-(--muted-fg)" />
               </button>
 
               {researchOpen && (
-                <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-1.5 z-40 w-52 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[13px]">
+                <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-1.5 z-40 w-52 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[13px]">
                   <button
                     type="button"
                     onClick={() => {
                       setResearchOpen(false);
                       setIsOlxModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
                   >
-                    <Search className="size-3.5 text-[var(--primary)]" />
+                    <Search className="size-3.5 text-(--primary)" />
                     Анализ цен на OLX
                   </button>
                   <button
@@ -524,7 +524,7 @@ export function ProductPageClient({
                         handlePddSearch();
                       }
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
                   >
                     <ShoppingBag className="size-3.5 text-rose-400" />
                     {localProduct?.pinduoduoUrl
@@ -543,11 +543,11 @@ export function ProductPageClient({
               }
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] border text-[13px] font-medium transition-colors cursor-pointer ${
                 mode === "edit"
-                  ? "bg-[var(--surface-3)] border-[var(--primary)]/50 text-foreground"
-                  : "bg-[var(--surface-2)] border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-foreground"
+                  ? "bg-(--surface-3) border-(--primary)/50 text-foreground"
+                  : "bg-(--surface-2) border-(--border-subtle) hover:border-(--primary)/40 text-foreground"
               }`}
             >
-              <Pencil className="size-[15px] text-[var(--muted-fg)]" />
+              <Pencil className="size-3.75 text-(--muted-fg)" />
               <span>{mode === "edit" ? "Готово" : "Редактировать"}</span>
             </button>
 
@@ -558,9 +558,9 @@ export function ProductPageClient({
                 setQuickSaleVariantId(undefined);
                 setIsQuickSaleOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-[var(--primary)] text-[var(--primary-foreground)] text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-(--primary) text-(--primary-foreground) text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <Check className="size-[15px]" />
+              <Check className="size-3.75" />
               <span>Отметить продажу</span>
             </button>
 
@@ -569,31 +569,31 @@ export function ProductPageClient({
               <button
                 type="button"
                 onClick={() => setMoreMenuOpen((v) => !v)}
-                className="p-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[var(--muted-fg)] hover:text-foreground transition-colors cursor-pointer"
+                className="p-2 rounded-[9px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/40 text-(--muted-fg) hover:text-foreground transition-colors cursor-pointer"
                 title="Дополнительно"
               >
                 <MoreHorizontal className="size-4" />
               </button>
 
               {moreMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 z-40 w-48 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[13px]">
+                <div className="absolute right-0 top-full mt-1.5 z-40 w-48 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[13px]">
                   <button
                     type="button"
                     onClick={() => {
                       setMoreMenuOpen(false);
                       handleOpenCopyModal();
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
                   >
-                    <Copy className="size-3.5 text-[var(--muted-fg)]" />
+                    <Copy className="size-3.5 text-(--muted-fg)" />
                     Копировать
                   </button>
                   {variants.length > 1 && (
                     <Link
                       href={`/product/${id}/compare`}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground"
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground"
                     >
-                      <ArrowUpDown className="size-3.5 text-[var(--muted-fg)]" />
+                      <ArrowUpDown className="size-3.5 text-(--muted-fg)" />
                       Сравнить версии
                     </Link>
                   )}
@@ -603,16 +603,16 @@ export function ProductPageClient({
                       setMoreMenuOpen(false);
                       handleArchiveToggle();
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-[7px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
                   >
                     {localProduct?.archive ? (
                       <>
-                        <PackageOpen className="size-3.5 text-[var(--muted-fg)]" />
+                        <PackageOpen className="size-3.5 text-(--muted-fg)" />
                         Вернуть из архива
                       </>
                     ) : (
                       <>
-                        <Archive className="size-3.5 text-[var(--muted-fg)]" />
+                        <Archive className="size-3.5 text-(--muted-fg)" />
                         В архив
                       </>
                     )}
@@ -637,7 +637,7 @@ export function ProductPageClient({
 
         {/* Edit Mode vs Unified Preview */}
         {mode === "edit" ? (
-          <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+          <div className="rounded-lg border border-(--border-subtle) bg-(--surface) p-5">
             <ProductForm
               key={formKey}
               id={id}
@@ -666,7 +666,7 @@ export function ProductPageClient({
               {/* Gallery */}
               <div className="space-y-2.5">
                 <div
-                  className="relative w-full aspect-square max-w-[340px] rounded-[14px] border border-[var(--border-subtle)] overflow-hidden flex items-center justify-center"
+                  className="relative w-full aspect-square max-w-85 rounded-lg border border-(--border-subtle) overflow-hidden flex items-center justify-center"
                   style={{
                     backgroundImage:
                       "linear-gradient(135deg, var(--surface-3) 0%, var(--surface) 85%)",
@@ -681,7 +681,7 @@ export function ProductPageClient({
                       className="object-cover"
                     />
                   ) : (
-                    <ImageIcon className="size-10 text-[var(--subtle-fg)] opacity-60" />
+                    <ImageIcon className="size-10 text-(--subtle-fg) opacity-60" />
                   )}
                 </div>
 
@@ -691,10 +691,10 @@ export function ProductPageClient({
                       key={idx}
                       type="button"
                       onClick={() => setActiveImage(idx)}
-                      className={`relative h-[62px] w-[77px] rounded-[10px] overflow-hidden border transition-all cursor-pointer bg-[var(--surface-2)] ${
+                      className={`relative h-15.5 w-19.25 rounded-sm overflow-hidden border transition-all cursor-pointer bg-(--surface-2) ${
                         idx === safeActiveImage
-                          ? "border-2 border-[var(--primary)]"
-                          : "border-[var(--border-subtle)] opacity-70 hover:opacity-100"
+                          ? "border-2 border-(--primary)"
+                          : "border-(--border-subtle) opacity-70 hover:opacity-100"
                       }`}
                     >
                       <Image
@@ -723,7 +723,7 @@ export function ProductPageClient({
                     onClick={() => photoInputRef.current?.click()}
                     disabled={isUploadingPhoto}
                     title="Добавить фото"
-                    className="h-[62px] w-[77px] rounded-[10px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 flex items-center justify-center text-[var(--muted-fg)] hover:text-foreground transition-colors cursor-pointer"
+                    className="h-15.5 w-19.25 rounded-sm bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/50 flex items-center justify-center text-(--muted-fg) hover:text-foreground transition-colors cursor-pointer"
                   >
                     {isUploadingPhoto ? (
                       <Loader2 className="size-4 animate-spin" />
@@ -738,54 +738,54 @@ export function ProductPageClient({
               <div className="space-y-4 min-w-0">
                 {/* 4 Top Stat Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[var(--muted-fg)] text-[13px] font-medium">
-                      <Wallet className="size-[15px]" />
+                  <div className="rounded-md border border-(--border-subtle) bg-(--surface) px-4 py-3.5 space-y-1.5">
+                    <div className="flex items-center gap-2 text-(--muted-fg) text-[13px] font-medium">
+                      <Wallet className="size-3.75" />
                       Вложено
                     </div>
                     <p className="font-mono-num text-[22px] font-semibold text-foreground leading-tight">
                       {formatUAH(Math.round(totals.totalCosts))}
                     </p>
-                    <p className="text-[11px] text-[var(--subtle-fg)]">
+                    <p className="text-[11px] text-(--subtle-fg)">
                       закупка + доставка
                     </p>
                   </div>
 
-                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[var(--muted-fg)] text-[13px] font-medium">
-                      <TrendingUp className="size-[15px]" />
+                  <div className="rounded-md border border-(--border-subtle) bg-(--surface) px-4 py-3.5 space-y-1.5">
+                    <div className="flex items-center gap-2 text-(--muted-fg) text-[13px] font-medium">
+                      <TrendingUp className="size-3.75" />
                       Возвращено
                     </div>
                     <p className="font-mono-num text-[22px] font-semibold text-foreground leading-tight">
                       {formatUAH(Math.round(totals.totalIncome))}
                     </p>
-                    <p className="text-[11px] text-[var(--subtle-fg)]">
+                    <p className="text-[11px] text-(--subtle-fg)">
                       чистыми с продаж
                     </p>
                   </div>
 
-                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[var(--muted-fg)] text-[13px] font-medium">
-                      <ShoppingBag className="size-[15px]" />
+                  <div className="rounded-md border border-(--border-subtle) bg-(--surface) px-4 py-3.5 space-y-1.5">
+                    <div className="flex items-center gap-2 text-(--muted-fg) text-[13px] font-medium">
+                      <ShoppingBag className="size-3.75" />
                       Продано
                     </div>
                     <p className="font-mono-num text-[22px] font-semibold text-foreground leading-tight">
                       {totals.totalSells} из {totals.totalPurchased}
                     </p>
-                    <p className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                    <p className="font-mono-num text-[11px] text-(--subtle-fg)">
                       {totals.sellRatio.toFixed(0)}%
                     </p>
                   </div>
 
-                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-[var(--muted-fg)] text-[13px] font-medium">
-                      <Package className="size-[15px]" />
+                  <div className="rounded-md border border-(--border-subtle) bg-(--surface) px-4 py-3.5 space-y-1.5">
+                    <div className="flex items-center gap-2 text-(--muted-fg) text-[13px] font-medium">
+                      <Package className="size-3.75" />
                       Остаток
                     </div>
                     <p className="font-mono-num text-[22px] font-semibold text-foreground leading-tight">
                       {totals.remainingStock} шт
                     </p>
-                    <p className="text-[11px] text-[var(--subtle-fg)]">
+                    <p className="text-[11px] text-(--subtle-fg)">
                       на складе
                     </p>
                   </div>
@@ -794,10 +794,10 @@ export function ProductPageClient({
                 {/* Payback & Profit Forecast */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {/* Окупаемость */}
-                  <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-4 space-y-3.5">
+                  <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5 py-4 space-y-3.5">
                     <div className="flex items-center justify-between text-[13px]">
-                      <span className="inline-flex items-center gap-2 font-medium text-[var(--muted-fg)]">
-                        <Target className="size-[15px]" />
+                      <span className="inline-flex items-center gap-2 font-medium text-(--muted-fg)">
+                        <Target className="size-3.75" />
                         Окупаемость
                       </span>
                       <span className="font-mono-num font-medium text-foreground">
@@ -805,9 +805,9 @@ export function ProductPageClient({
                       </span>
                     </div>
 
-                    <div className="h-[8px] w-full rounded-[4px] bg-[var(--surface-3)] overflow-hidden">
+                    <div className="h-2 w-full rounded-[4px] bg-(--surface-3) overflow-hidden">
                       <div
-                        className="h-full rounded-[4px] bg-[var(--primary)] transition-all duration-500"
+                        className="h-full rounded-[4px] bg-(--primary) transition-all duration-500"
                         style={{
                           width: `${
                             payback.paybackPercent > 0
@@ -818,12 +818,12 @@ export function ProductPageClient({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between font-mono-num text-[12px] text-[var(--muted-fg)]">
+                    <div className="flex items-center justify-between font-mono-num text-[12px] text-(--muted-fg)">
                       <span>{formatUAH(Math.round(totals.totalIncome))}</span>
                       <span>{formatUAH(Math.round(totals.totalCosts))}</span>
                     </div>
 
-                    <div className="rounded-[10px] bg-[var(--surface-2)] px-3 py-2.5 text-[12px] text-[var(--muted-fg)]">
+                    <div className="rounded-sm bg-(--surface-2) px-3 py-2.5 text-[12px] text-(--muted-fg)">
                       {isPersonalFolder ? (
                         <span>Личный товар — для себя, окупаемость не отслеживается</span>
                       ) : payback.remainingToBreakEven > 0 ? (
@@ -842,7 +842,7 @@ export function ProductPageClient({
                             : ""}
                         </>
                       ) : (
-                        <span className="text-[var(--success)]">
+                        <span className="text-(--success)">
                           Товар полностью окупился · чистый плюс{" "}
                           {formatUAH(Math.round(totals.netMargin), 0, true)}
                         </span>
@@ -851,22 +851,22 @@ export function ProductPageClient({
                   </div>
 
                   {/* Прогноз прибыли */}
-                  <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-4 flex flex-col justify-between gap-3">
+                  <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5 py-4 flex flex-col justify-between gap-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--muted-fg)]">
-                        <TrendingUp className="size-[15px]" />
+                      <span className="inline-flex items-center gap-2 text-[13px] font-medium text-(--muted-fg)">
+                        <TrendingUp className="size-3.75" />
                         Прогноз прибыли
                       </span>
                       {isPersonalFolder ? (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--primary)]/15 text-[var(--primary)]">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-(--primary)/15 text-(--primary)">
                           Для себя
                         </span>
                       ) : (
                         <span
                           className={`px-2 py-0.5 rounded-full font-mono-num text-[11px] font-medium ${
                             totals.roi >= 0
-                              ? "bg-[var(--success)]/15 text-[var(--success)]"
-                              : "bg-[var(--warning)]/15 text-[var(--warning)]"
+                              ? "bg-(--success)/15 text-(--success)"
+                              : "bg-(--warning)/15 text-(--warning)"
                           }`}
                         >
                           ROI {totals.roi >= 0 ? "+" : ""}
@@ -882,16 +882,16 @@ export function ProductPageClient({
                     <p
                       className={`font-mono-num text-[28px] font-semibold leading-none ${
                         isPersonalFolder
-                          ? "text-[var(--muted-fg)]"
+                          ? "text-(--muted-fg)"
                           : totals.potentialProfit >= 0
-                            ? "text-[var(--success)]"
-                            : "text-[var(--warning)]"
+                            ? "text-(--success)"
+                            : "text-(--warning)"
                       }`}
                     >
                       {isPersonalFolder ? "—" : formatUAH(totals.potentialProfit, 2, true)}
                     </p>
 
-                    <p className="text-[12px] text-[var(--subtle-fg)]">
+                    <p className="text-[12px] text-(--subtle-fg)">
                       {isPersonalFolder
                         ? "Личная папка — перепродажа не планируется"
                         : totals.avgGrossPrice > 0
@@ -904,10 +904,10 @@ export function ProductPageClient({
                 </div>
 
                 {/* Структура расходов */}
-                <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-4 space-y-3">
+                <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5 py-4 space-y-3">
                   <div className="flex items-center justify-between text-[13px]">
-                    <span className="inline-flex items-center gap-2 font-medium text-[var(--muted-fg)]">
-                      <Wallet className="size-[15px]" />
+                    <span className="inline-flex items-center gap-2 font-medium text-(--muted-fg)">
+                      <Wallet className="size-3.75" />
                       Структура расходов
                     </span>
                     <span className="font-mono-num font-medium text-foreground">
@@ -915,10 +915,10 @@ export function ProductPageClient({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-[3px] h-[8px] w-full rounded-[4px] overflow-hidden bg-[var(--surface-3)]">
+                  <div className="flex items-center gap-0.75 h-2 w-full rounded-[4px] overflow-hidden bg-(--surface-3)">
                     {goodsPct > 0 && (
                       <div
-                        className="h-full rounded-[4px] bg-[var(--primary)]"
+                        className="h-full rounded-[4px] bg-(--primary)"
                         style={{ flex: goodsPct }}
                       />
                     )}
@@ -930,7 +930,7 @@ export function ProductPageClient({
                     )}
                     {mgmtPct > 0 && totals.totalManagementUAH > 0 && (
                       <div
-                        className="h-full rounded-[4px] bg-[var(--warning)]"
+                        className="h-full rounded-[4px] bg-(--warning)"
                         style={{ flex: mgmtPct }}
                       />
                     )}
@@ -938,8 +938,8 @@ export function ProductPageClient({
 
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px]">
                     <div className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-[var(--primary)]" />
-                      <span className="text-[var(--muted-fg)]">
+                      <span className="size-2 rounded-full bg-(--primary)" />
+                      <span className="text-(--muted-fg)">
                         Товар (закупка)
                       </span>
                       <span className="font-mono-num font-medium text-foreground">
@@ -948,7 +948,7 @@ export function ProductPageClient({
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="size-2 rounded-full bg-[#a78bfa]" />
-                      <span className="text-[var(--muted-fg)]">
+                      <span className="text-(--muted-fg)">
                         Доставка · {firstShippingLabel} · {totals.totalWeight} г
                       </span>
                       <span className="font-mono-num font-medium text-foreground">
@@ -957,8 +957,8 @@ export function ProductPageClient({
                     </div>
                     {totals.totalManagementUAH > 0 && (
                       <div className="flex items-center gap-2">
-                        <span className="size-2 rounded-full bg-[var(--warning)]" />
-                        <span className="text-[var(--muted-fg)]">
+                        <span className="size-2 rounded-full bg-(--warning)" />
+                        <span className="text-(--muted-fg)">
                           Менеджмент
                         </span>
                         <span className="font-mono-num font-medium text-foreground">
@@ -972,39 +972,39 @@ export function ProductPageClient({
             </div>
 
             {/* Versions Table */}
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] overflow-hidden">
+            <div className="rounded-lg border border-(--border-subtle) bg-(--surface) overflow-hidden">
               <div className="flex flex-wrap items-center gap-2.5 px-5 py-3.5">
-                <Layers className="size-4 text-[var(--muted-fg)]" />
+                <Layers className="size-4 text-(--muted-fg)" />
                 <h2 className="text-[15px] font-semibold text-foreground">
                   Версии
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[var(--surface-3)] font-mono-num text-[11px] font-medium text-[var(--muted-fg)]">
+                <span className="px-2 py-0.5 rounded-full bg-(--surface-3) font-mono-num text-[11px] font-medium text-(--muted-fg)">
                   {variants.length}
                 </span>
                 <div className="flex-1" />
                 {variants.length > 1 && (
                   <Link
                     href={`/product/${id}/compare`}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[9px] text-[13px] font-medium text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] transition-colors"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[9px] text-[13px] font-medium text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) transition-colors"
                   >
-                    <ArrowUpDown className="size-[15px]" />
+                    <ArrowUpDown className="size-3.75" />
                     Сравнить
                   </Link>
                 )}
                 <button
                   type="button"
                   onClick={() => setMode("edit")}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
                 >
-                  <Plus className="size-[15px]" />
+                  <Plus className="size-3.75" />
                   Добавить версию
                 </button>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] border-collapse">
+                <table className="w-full min-w-205 border-collapse">
                   <thead>
-                    <tr className="bg-[var(--surface-2)] border-t border-[var(--border-subtle)] text-left text-[11px] font-medium text-[var(--subtle-fg)] uppercase tracking-wider">
+                    <tr className="bg-(--surface-2) border-t border-(--border-subtle) text-left text-[11px] font-medium text-(--subtle-fg) uppercase tracking-wider">
                       <th className="py-2.5 pl-5 pr-3">Вариант</th>
                       <th className="py-2.5 px-3">Закупка</th>
                       <th className="py-2.5 px-3">Доставка</th>
@@ -1012,7 +1012,7 @@ export function ProductPageClient({
                       <th className="py-2.5 px-3">Цена продажи</th>
                       <th className="py-2.5 px-3">Маржа / шт</th>
                       <th className="py-2.5 px-3">Продано</th>
-                      <th className="py-2.5 pr-4 pl-2 w-[64px]" />
+                      <th className="py-2.5 pr-4 pl-2 w-16" />
                     </tr>
                   </thead>
                   <tbody>
@@ -1032,13 +1032,13 @@ export function ProductPageClient({
                       return (
                         <tr
                           key={v.id || idx}
-                          className={`border-t border-[var(--border-subtle)] ${
+                          className={`border-t border-(--border-subtle) ${
                             v.isIncluded === false ? "opacity-50" : ""
                           }`}
                         >
                           <td className="py-3.5 pl-5 pr-3">
                             <div className="flex items-center gap-2.5">
-                              <div className="relative size-9 rounded-[8px] bg-[var(--surface-3)] overflow-hidden shrink-0 flex items-center justify-center">
+                              <div className="relative size-9 rounded-[8px] bg-(--surface-3) overflow-hidden shrink-0 flex items-center justify-center">
                                 {images[0] ? (
                                   <Image
                                     src={images[0]}
@@ -1048,7 +1048,7 @@ export function ProductPageClient({
                                     className="object-cover"
                                   />
                                 ) : (
-                                  <span className="font-mono-num text-[12px] font-medium text-[var(--muted-fg)]">
+                                  <span className="font-mono-num text-[12px] font-medium text-(--muted-fg)">
                                     {idx + 1}
                                   </span>
                                 )}
@@ -1057,12 +1057,12 @@ export function ProductPageClient({
                                 <p className="text-[13px] font-medium text-foreground truncate">
                                   Версия {idx + 1}
                                   {v.isIncluded === false && (
-                                    <span className="ml-1.5 text-[11px] text-[var(--subtle-fg)]">
+                                    <span className="ml-1.5 text-[11px] text-(--subtle-fg)">
                                       (исключена)
                                     </span>
                                   )}
                                 </p>
-                                <p className="text-[11px] text-[var(--subtle-fg)] truncate max-w-[180px]">
+                                <p className="text-[11px] text-(--subtle-fg) truncate max-w-45">
                                   {v.pddSearchQuery || `${shipName} · ${vm.unitWeight} г`}
                                 </p>
                               </div>
@@ -1073,7 +1073,7 @@ export function ProductPageClient({
                             <p className="font-mono-num text-[13px] font-medium text-foreground">
                               {vm.priceCNY} ¥
                             </p>
-                            <p className="text-[11px] text-[var(--subtle-fg)]">
+                            <p className="text-[11px] text-(--subtle-fg)">
                               {formatUAH(vm.purchaseUnitUAH, 2)} · курс{" "}
                               {vm.rateCNY ? vm.rateCNY.toFixed(2) : "—"}
                             </p>
@@ -1083,7 +1083,7 @@ export function ProductPageClient({
                             <p className="font-mono-num text-[13px] font-medium text-foreground">
                               {formatUAH(vm.unitShippingUAH, 2)}
                             </p>
-                            <p className="text-[11px] text-[var(--subtle-fg)]">
+                            <p className="text-[11px] text-(--subtle-fg)">
                               {shipName} · {vm.unitWeight} г
                             </p>
                           </td>
@@ -1094,7 +1094,7 @@ export function ProductPageClient({
 
                           <td className="py-3.5 px-3">
                             {localProduct?.folder?.isPersonal ? (
-                              <span className="text-[12px] text-[var(--subtle-fg)]">
+                              <span className="text-[12px] text-(--subtle-fg)">
                                 Скрыто (для себя)
                               </span>
                             ) : vm.priceInUA > 0 ? (
@@ -1102,13 +1102,13 @@ export function ProductPageClient({
                                 <p className="font-mono-num text-[13px] font-medium text-foreground">
                                   {formatUAH(vm.priceInUA)}
                                 </p>
-                                <p className="text-[11px] text-[var(--subtle-fg)]">
+                                <p className="text-[11px] text-(--subtle-fg)">
                                   {formatUAH(Math.round(vm.actualNetPrice))}{" "}
                                   чистыми
                                 </p>
                               </>
                             ) : (
-                              <span className="text-[12px] text-[var(--warning)]">
+                              <span className="text-[12px] text-(--warning)">
                                 Не указана
                               </span>
                             )}
@@ -1116,7 +1116,7 @@ export function ProductPageClient({
 
                           <td className="py-3.5 px-3">
                             {localProduct?.folder?.isPersonal ? (
-                              <span className="text-[12px] text-[var(--subtle-fg)]">
+                              <span className="text-[12px] text-(--subtle-fg)">
                                 —
                               </span>
                             ) : vm.actualNetPrice > 0 ? (
@@ -1124,14 +1124,14 @@ export function ProductPageClient({
                                 <p
                                   className={`font-mono-num text-[13px] font-medium ${
                                     vm.unitMargin >= 0
-                                      ? "text-[var(--success)]"
-                                      : "text-[var(--warning)]"
+                                      ? "text-(--success)"
+                                      : "text-(--warning)"
                                   }`}
                                 >
                                   {formatUAH(vm.unitMargin, 2, true)}
                                 </p>
                                 {vm.markupPercent !== null && (
-                                  <p className="text-[11px] text-[var(--subtle-fg)]">
+                                  <p className="text-[11px] text-(--subtle-fg)">
                                     наценка{" "}
                                     {vm.markupPercent.toLocaleString("ru-RU", {
                                       maximumFractionDigits: 1,
@@ -1141,20 +1141,20 @@ export function ProductPageClient({
                                 )}
                               </>
                             ) : (
-                              <span className="text-[12px] text-[var(--subtle-fg)]">
+                              <span className="text-[12px] text-(--subtle-fg)">
                                 —
                               </span>
                             )}
                           </td>
 
                           <td className="py-3.5 px-3">
-                            <div className="w-[90px] space-y-1.5">
+                            <div className="w-22.5 space-y-1.5">
                               <p className="font-mono-num text-[13px] font-medium text-foreground">
                                 {vm.sells} / {vm.purchased}
                               </p>
-                              <div className="h-[4px] w-full rounded-[2px] bg-[var(--surface-3)] overflow-hidden">
+                              <div className="h-1 w-full rounded-xs bg-(--surface-3) overflow-hidden">
                                 <div
-                                  className="h-full rounded-[2px] bg-[var(--primary)]"
+                                  className="h-full rounded-xs bg-(--primary)"
                                   style={{ width: `${soldPct}%` }}
                                 />
                               </div>
@@ -1169,9 +1169,9 @@ export function ProductPageClient({
                                 setIsQuickSaleOpen(true);
                               }}
                               title="Отметить продажу этой версии"
-                              className="p-2 rounded-[9px] bg-[var(--primary)]/14 hover:bg-[var(--primary)]/25 text-[var(--primary)] transition-colors cursor-pointer"
+                              className="p-2 rounded-[9px] bg-(--primary)/14 hover:bg-(--primary)/25 text-(--primary) transition-colors cursor-pointer"
                             >
-                              <Plus className="size-[15px]" />
+                              <Plus className="size-3.75" />
                             </button>
                           </td>
                         </tr>
@@ -1184,7 +1184,7 @@ export function ProductPageClient({
               <button
                 type="button"
                 onClick={() => setMode("edit")}
-                className="w-full flex items-center gap-2 px-5 py-3 border-t border-[var(--border-subtle)] text-[13px] text-[var(--subtle-fg)] hover:text-foreground hover:bg-[var(--surface-2)]/60 transition-colors cursor-pointer text-left"
+                className="w-full flex items-center gap-2 px-5 py-3 border-t border-(--border-subtle) text-[13px] text-(--subtle-fg) hover:text-foreground hover:bg-(--surface-2)/60 transition-colors cursor-pointer text-left"
               >
                 <Plus className="size-3.5" />
                 Новая версия — другой цвет, модель или партия
@@ -1194,13 +1194,13 @@ export function ProductPageClient({
             {/* Bottom Row: Sales History + Details */}
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-4">
               {/* История продаж */}
-              <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-4 flex flex-col gap-3.5">
+              <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5 py-4 flex flex-col gap-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--muted-fg)]">
-                    <ShoppingBag className="size-[15px]" />
+                  <div className="flex items-center gap-2 text-[13px] font-medium text-(--muted-fg)">
+                    <ShoppingBag className="size-3.75" />
                     <span>История продаж</span>
                     {incomes.length > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-3)] font-mono-num text-[11px]">
+                      <span className="px-1.5 py-0.5 rounded-full bg-(--surface-3) font-mono-num text-[11px]">
                         {incomes.length}
                       </span>
                     )}
@@ -1213,13 +1213,13 @@ export function ProductPageClient({
                           setQuickSaleVariantId(undefined);
                           setIsQuickSaleOpen(true);
                         }}
-                        className="text-[12px] font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                        className="text-[12px] font-medium text-(--primary) hover:underline cursor-pointer"
                       >
                         + Отметить продажу
                       </button>
                       <Link
                         href={`/olx?productId=${id}`}
-                        className="text-[12px] font-medium text-[var(--muted-fg)] hover:text-foreground"
+                        className="text-[12px] font-medium text-(--muted-fg) hover:text-foreground"
                       >
                         OLX-чат
                       </Link>
@@ -1228,11 +1228,11 @@ export function ProductPageClient({
                 </div>
 
                 {incomes.length === 0 ? (
-                  <div className="flex-1 rounded-[10px] border border-dashed border-[var(--border-subtle)] py-6 px-4 flex flex-col items-center justify-center text-center gap-2">
+                  <div className="flex-1 rounded-sm border border-dashed border-(--border-subtle) py-6 px-4 flex flex-col items-center justify-center text-center gap-2">
                     <p className="text-[14px] font-medium text-foreground">
                       Продаж пока нет
                     </p>
-                    <p className="text-[12px] text-[var(--subtle-fg)]">
+                    <p className="text-[12px] text-(--subtle-fg)">
                       Отмечайте вручную или прямо из OLX-чата
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
@@ -1242,30 +1242,30 @@ export function ProductPageClient({
                           setQuickSaleVariantId(undefined);
                           setIsQuickSaleOpen(true);
                         }}
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-[var(--primary)]/14 hover:bg-[var(--primary)]/24 text-[var(--primary)] text-[13px] font-medium transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-(--primary)/14 hover:bg-(--primary)/24 text-(--primary) text-[13px] font-medium transition-colors cursor-pointer"
                       >
-                        <Check className="size-[15px]" />
+                        <Check className="size-3.75" />
                         Отметить продажу
                       </button>
                       <Link
                         href={`/olx?productId=${id}`}
-                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-foreground text-[13px] font-medium transition-colors"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/40 text-foreground text-[13px] font-medium transition-colors"
                       >
-                        <MessageSquare className="size-[15px] text-[var(--muted-fg)]" />
+                        <MessageSquare className="size-3.75 text-(--muted-fg)" />
                         Открыть OLX-чат
                       </Link>
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-65 overflow-y-auto pr-1">
                     {incomes.map((inc: any) => (
                       <div
                         key={inc.id}
-                        className="flex items-center justify-between px-3.5 py-2.5 rounded-[10px] bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[13px]"
+                        className="flex items-center justify-between px-3.5 py-2.5 rounded-sm bg-(--surface-2) border border-(--border-subtle) text-[13px]"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="size-2 rounded-full bg-[var(--success)]" />
-                          <span className="text-[var(--muted-fg)]">
+                          <span className="size-2 rounded-full bg-(--success)" />
+                          <span className="text-(--muted-fg)">
                             {new Date(inc.createdAt).toLocaleString("ru-RU", {
                               day: "2-digit",
                               month: "2-digit",
@@ -1276,13 +1276,13 @@ export function ProductPageClient({
                           </span>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="font-mono-num font-semibold text-[var(--success)]">
+                          <span className="font-mono-num font-semibold text-(--success)">
                             {formatUAH(Number(inc.amount) || 0, 0, true)}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleDeleteIncome(inc.id)}
-                            className="p-1 rounded hover:bg-destructive/15 text-[var(--subtle-fg)] hover:text-destructive transition-colors cursor-pointer"
+                            className="p-1 rounded hover:bg-destructive/15 text-(--subtle-fg) hover:text-destructive transition-colors cursor-pointer"
                             title="Удалить запись"
                           >
                             <Trash2 className="size-3.5" />
@@ -1295,13 +1295,13 @@ export function ProductPageClient({
               </div>
 
               {/* Детали */}
-              <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-4 space-y-3 text-[12px]">
-                <p className="text-[13px] font-medium text-[var(--muted-fg)]">
+              <div className="rounded-lg border border-(--border-subtle) bg-(--surface) px-5 py-4 space-y-3 text-[12px]">
+                <p className="text-[13px] font-medium text-(--muted-fg)">
                   Детали
                 </p>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[var(--muted-fg)]">Pinduoduo</span>
+                  <span className="text-(--muted-fg)">Pinduoduo</span>
                   {editingPddUrl ? (
                     <form
                       onSubmit={handleSavePddUrl}
@@ -1313,19 +1313,19 @@ export function ProductPageClient({
                         value={pddUrlDraft}
                         onChange={(e) => setPddUrlDraft(e.target.value)}
                         placeholder="https://..."
-                        className="w-40 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2 py-1 text-[12px] text-foreground outline-none"
+                        className="w-40 rounded-[6px] border border-(--border-subtle) bg-(--surface-2) px-2 py-1 text-[12px] text-foreground outline-none"
                       />
                       <button
                         type="submit"
                         disabled={savingPddUrl}
-                        className="p-1 text-[var(--success)] cursor-pointer"
+                        className="p-1 text-(--success) cursor-pointer"
                       >
                         <Check className="size-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingPddUrl(false)}
-                        className="p-1 text-[var(--muted-fg)] cursor-pointer"
+                        className="p-1 text-(--muted-fg) cursor-pointer"
                       >
                         <X className="size-3.5" />
                       </button>
@@ -1336,7 +1336,7 @@ export function ProductPageClient({
                         href={localProduct.pinduoduoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[var(--primary)] hover:underline inline-flex items-center gap-1"
+                        className="text-(--primary) hover:underline inline-flex items-center gap-1"
                       >
                         Открыть ссылку
                         <ExternalLink className="size-3" />
@@ -1344,7 +1344,7 @@ export function ProductPageClient({
                       <button
                         type="button"
                         onClick={() => setEditingPddUrl(true)}
-                        className="text-[var(--subtle-fg)] hover:text-foreground cursor-pointer"
+                        className="text-(--subtle-fg) hover:text-foreground cursor-pointer"
                         title="Изменить ссылку"
                       >
                         <Pencil className="size-3" />
@@ -1354,7 +1354,7 @@ export function ProductPageClient({
                     <button
                       type="button"
                       onClick={() => setEditingPddUrl(true)}
-                      className="text-[var(--primary)] hover:underline cursor-pointer"
+                      className="text-(--primary) hover:underline cursor-pointer"
                     >
                       Добавить ссылку
                     </button>
@@ -1362,7 +1362,7 @@ export function ProductPageClient({
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[var(--muted-fg)]">
+                  <span className="text-(--muted-fg)">
                     Курс при закупке
                   </span>
                   <span className="font-mono-num font-medium text-foreground">
@@ -1372,21 +1372,21 @@ export function ProductPageClient({
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[var(--muted-fg)]">Доставка</span>
+                  <span className="text-(--muted-fg)">Доставка</span>
                   <span className="font-mono-num font-medium text-foreground">
                     {firstShippingLabel}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[var(--muted-fg)]">Комиссия OLX</span>
+                  <span className="text-(--muted-fg)">Комиссия OLX</span>
                   <span className="font-mono-num font-medium text-foreground">
                     3% + {firstIncluded?.commissionFlat ?? 30} ₴
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[var(--muted-fg)]">Общий вес</span>
+                  <span className="text-(--muted-fg)">Общий вес</span>
                   <span className="font-mono-num font-medium text-foreground">
                     {totals.totalWeight >= 1000
                       ? `${(totals.totalWeight / 1000).toFixed(2)} кг`
@@ -1427,42 +1427,42 @@ export function ProductPageClient({
           onClick={() => setIsCopyModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+            className="w-full max-w-md rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
               <h2 className="text-[15px] font-semibold flex items-center gap-2 text-foreground">
-                <Copy className="size-4 text-[var(--primary)]" />
+                <Copy className="size-4 text-(--primary)" />
                 Копировать товар
               </h2>
               <button
                 type="button"
                 onClick={() => setIsCopyModalOpen(false)}
-                className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+                className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
               >
                 <X className="size-4" />
               </button>
             </div>
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[12px] font-medium text-[var(--muted-fg)]">
+                <label className="text-[12px] font-medium text-(--muted-fg)">
                   Название копии
                 </label>
                 <input
                   type="text"
                   value={copyName}
                   onChange={(e) => setCopyName(e.target.value)}
-                  className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-foreground outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-[13px] text-foreground outline-none focus:border-(--primary)"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[12px] font-medium text-[var(--muted-fg)]">
+                <label className="text-[12px] font-medium text-(--muted-fg)">
                   Папка назначения
                 </label>
                 <select
                   value={selectedFolderId}
                   onChange={(e) => setSelectedFolderId(e.target.value)}
-                  className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-foreground outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-[13px] text-foreground outline-none focus:border-(--primary)"
                 >
                   <option value="">Выберите папку…</option>
                   {folders.map((f) => (
@@ -1473,11 +1473,11 @@ export function ProductPageClient({
                 </select>
               </div>
             </div>
-            <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2 bg-[var(--surface-2)]">
+            <div className="px-5 py-3.5 border-t border-(--border-subtle) flex items-center justify-end gap-2 bg-(--surface-2)">
               <button
                 type="button"
                 onClick={() => setIsCopyModalOpen(false)}
-                className="px-3.5 py-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface)] text-[13px] font-medium text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                className="px-3.5 py-2 rounded-[9px] border border-(--border-subtle) bg-(--surface) text-[13px] font-medium text-(--muted-fg) hover:text-foreground cursor-pointer"
               >
                 Отмена
               </button>
@@ -1485,7 +1485,7 @@ export function ProductPageClient({
                 type="button"
                 onClick={handleConfirmCopy}
                 disabled={isSubmittingCopy}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-[var(--primary)] text-[var(--primary-foreground)] text-[13px] font-semibold cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-(--primary) text-(--primary-foreground) text-[13px] font-semibold cursor-pointer"
               >
                 {isSubmittingCopy && <Loader2 className="size-3.5 animate-spin" />}
                 Создать копию
@@ -1502,20 +1502,20 @@ export function ProductPageClient({
           onClick={() => setIsUnsavedModalOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl"
+            className="w-full max-w-sm rounded-lg border border-(--border-subtle) bg-(--surface) p-5 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[15px] font-semibold text-foreground">
               Есть несохранённые изменения
             </h3>
-            <p className="text-[13px] text-[var(--muted-fg)]">
+            <p className="text-[13px] text-(--muted-fg)">
               Выйти из режима редактирования без сохранения?
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsUnsavedModalOpen(false)}
-                className="px-3.5 py-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[13px] font-medium cursor-pointer"
+                className="px-3.5 py-2 rounded-[9px] border border-(--border-subtle) bg-(--surface-2) text-[13px] font-medium cursor-pointer"
               >
                 Остаться
               </button>

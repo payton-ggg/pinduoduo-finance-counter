@@ -842,14 +842,14 @@ export function DashboardClient({
       isAdmin={role === "admin"}
       onOpenPriceModal={() => setIsPriceModalOpen(true)}
     >
-      <div className="space-y-5 max-w-[1320px] mx-auto">
+      <div className="space-y-5 max-w-330 mx-auto">
         {/* Page Header */}
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-[28px] font-semibold tracking-tight text-foreground leading-tight">
               {pageTitle}
             </h1>
-            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-[var(--muted-fg)]">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-(--muted-fg)">
               <span>
                 {activeProductsList.length} активных{" "}
                 {pluralizeRu(
@@ -860,12 +860,12 @@ export function DashboardClient({
                 )}
               </span>
               {globalRate ? (
-                <span className="font-mono-num text-[var(--subtle-fg)]">
+                <span className="font-mono-num text-(--subtle-fg)">
                   ¥ {globalRate.toFixed(2).replace(".", ",")} ₴
                 </span>
               ) : null}
               {globalUsdRate ? (
-                <span className="font-mono-num text-[var(--subtle-fg)]">
+                <span className="font-mono-num text-(--subtle-fg)">
                   $ {globalUsdRate.toFixed(2).replace(".", ",")} ₴
                 </span>
               ) : null}
@@ -877,9 +877,9 @@ export function DashboardClient({
               type="button"
               onClick={() => setIsPriceModalOpen(true)}
               title="Управление ценами"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-[var(--muted-fg)] hover:text-foreground transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-[9px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/40 text-[13px] font-medium text-(--muted-fg) hover:text-foreground transition-colors cursor-pointer"
             >
-              <Coins className="size-[15px] text-[var(--primary)]" />
+              <Coins className="size-3.75 text-(--primary)" />
               <span className="hidden xl:inline">Цены</span>
             </button>
 
@@ -892,9 +892,9 @@ export function DashboardClient({
                     : "/ai-import",
                 )
               }
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[9px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
             >
-              <Scan className="size-[15px] text-[var(--primary)]" />
+              <Scan className="size-3.75 text-(--primary)" />
               AI-импорт
             </button>
 
@@ -906,9 +906,9 @@ export function DashboardClient({
                   : "";
                 router.push(`/product${params}`);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] bg-[var(--primary)] text-[var(--primary-foreground)] text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] bg-(--primary) text-(--primary-foreground) text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <Plus className="size-[15px]" />
+              <Plus className="size-3.75" />
               Добавить товар
             </button>
           </div>
@@ -932,16 +932,16 @@ export function DashboardClient({
               onClick={() => updateSection(null)}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
                 selectedSection === null
-                  ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]"
-                  : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground hover:border-[var(--primary)]/40"
+                  ? "bg-(--primary) border-(--primary) text-(--primary-foreground)"
+                  : "bg-(--surface) border-(--border-subtle) text-(--muted-fg) hover:text-foreground hover:border-(--primary)/40"
               }`}
             >
               <span>Все секции</span>
               <span
                 className={`font-mono-num text-[11px] ${
                   selectedSection === null
-                    ? "text-[var(--primary-foreground)]/80"
-                    : "text-[var(--subtle-fg)]"
+                    ? "text-(--primary-foreground)/80"
+                    : "text-(--subtle-fg)"
                 }`}
               >
                 {baseFilteredProducts.length}
@@ -960,8 +960,8 @@ export function DashboardClient({
                   }
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
                     isActive
-                      ? "bg-[var(--surface-3)] border-[var(--primary)]/60 text-foreground"
-                      : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground hover:border-[var(--primary)]/40"
+                      ? "bg-(--surface-3) border-(--primary)/60 text-foreground"
+                      : "bg-(--surface) border-(--border-subtle) text-(--muted-fg) hover:text-foreground hover:border-(--primary)/40"
                   }`}
                 >
                   <SectionIcon
@@ -970,7 +970,7 @@ export function DashboardClient({
                     style={{ color: sec.color }}
                   />
                   <span>{sec.label}</span>
-                  <span className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                  <span className="font-mono-num text-[11px] text-(--subtle-fg)">
                     {count}
                   </span>
                 </button>
@@ -989,16 +989,16 @@ export function DashboardClient({
                 }
                 className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[13px] font-medium border transition-colors cursor-pointer ${
                   selectedSection === UNCATEGORIZED_SECTION_KEY
-                    ? "bg-[var(--surface-3)] border-[var(--primary)]/60 text-foreground"
-                    : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground hover:border-[var(--primary)]/40"
+                    ? "bg-(--surface-3) border-(--primary)/60 text-foreground"
+                    : "bg-(--surface) border-(--border-subtle) text-(--muted-fg) hover:text-foreground hover:border-(--primary)/40"
                 }`}
               >
                 <SectionIcon
                   section={null}
-                  className="size-3.5 shrink-0 text-[var(--subtle-fg)]"
+                  className="size-3.5 shrink-0 text-(--subtle-fg)"
                 />
                 <span>Без секции</span>
-                <span className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                <span className="font-mono-num text-[11px] text-(--subtle-fg)">
                   {sectionCounts[UNCATEGORIZED_SECTION_KEY]}
                 </span>
               </button>
@@ -1016,8 +1016,8 @@ export function DashboardClient({
               }
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-[12px] font-medium border transition-colors cursor-pointer ${
                 groupBySection
-                  ? "bg-[var(--primary)]/12 border-[var(--primary)]/40 text-[var(--primary)]"
-                  : "bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--muted-fg)] hover:text-foreground"
+                  ? "bg-(--primary)/12 border-(--primary)/40 text-(--primary)"
+                  : "bg-(--surface) border-(--border-subtle) text-(--muted-fg) hover:text-foreground"
               }`}
             >
               <Rows3 className="size-3.5" />
@@ -1030,18 +1030,18 @@ export function DashboardClient({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {/* Active / Archive segmented switch */}
-            <div className="inline-flex items-center rounded-[9px] bg-[var(--surface)] border border-[var(--border-subtle)] p-1 gap-0.5">
+            <div className="inline-flex items-center rounded-[9px] bg-(--surface) border border-(--border-subtle) p-1 gap-0.5">
               <button
                 type="button"
                 onClick={() => updateActiveTab("active")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[6px] text-[13px] font-medium transition-colors cursor-pointer ${
                   activeTab === "active"
-                    ? "bg-[var(--surface-3)] text-foreground"
-                    : "text-[var(--muted-fg)] hover:text-foreground"
+                    ? "bg-(--surface-3) text-foreground"
+                    : "text-(--muted-fg) hover:text-foreground"
                 }`}
               >
                 <span>Активные</span>
-                <span className="font-mono-num text-[12px] text-[var(--subtle-fg)]">
+                <span className="font-mono-num text-[12px] text-(--subtle-fg)">
                   {activeProductsList.length}
                 </span>
               </button>
@@ -1050,12 +1050,12 @@ export function DashboardClient({
                 onClick={() => updateActiveTab("archive")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[6px] text-[13px] font-medium transition-colors cursor-pointer ${
                   activeTab === "archive"
-                    ? "bg-[var(--surface-3)] text-foreground"
-                    : "text-[var(--muted-fg)] hover:text-foreground"
+                    ? "bg-(--surface-3) text-foreground"
+                    : "text-(--muted-fg) hover:text-foreground"
                 }`}
               >
                 <span>Архив</span>
-                <span className="font-mono-num text-[12px] text-[var(--subtle-fg)]">
+                <span className="font-mono-num text-[12px] text-(--subtle-fg)">
                   {archiveProductsList.length}
                 </span>
               </button>
@@ -1066,7 +1066,7 @@ export function DashboardClient({
               <button
                 type="button"
                 onClick={() => setFolderMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-2 px-3 py-[7px] rounded-[9px] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.75 rounded-[9px] bg-(--surface) border border-(--border-subtle) hover:border-(--primary)/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
               >
                 {activeFolderObj ? (
                   <span
@@ -1076,14 +1076,14 @@ export function DashboardClient({
                     }}
                   />
                 ) : (
-                  <FolderOpen className="size-3.5 text-[var(--muted-fg)]" />
+                  <FolderOpen className="size-3.5 text-(--muted-fg)" />
                 )}
                 <span>{activeFolderObj ? activeFolderObj.name : "Все папки"}</span>
-                <ChevronDown className="size-3.5 text-[var(--muted-fg)]" />
+                <ChevronDown className="size-3.5 text-(--muted-fg)" />
               </button>
 
               {folderMenuOpen && (
-                <div className="absolute left-0 top-full mt-1.5 z-40 w-56 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[13px] max-h-72 overflow-y-auto">
+                <div className="absolute left-0 top-full mt-1.5 z-40 w-56 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[13px] max-h-72 overflow-y-auto">
                   <button
                     type="button"
                     onClick={() => {
@@ -1092,12 +1092,12 @@ export function DashboardClient({
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-left cursor-pointer ${
                       selectedFolderId === null
-                        ? "bg-[var(--surface-3)] text-foreground"
-                        : "text-[var(--muted-fg)] hover:bg-[var(--surface-2)] hover:text-foreground"
+                        ? "bg-(--surface-3) text-foreground"
+                        : "text-(--muted-fg) hover:bg-(--surface-2) hover:text-foreground"
                     }`}
                   >
                     <span>Все папки</span>
-                    <span className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                    <span className="font-mono-num text-[11px] text-(--subtle-fg)">
                       {tabProducts.length}
                     </span>
                   </button>
@@ -1111,8 +1111,8 @@ export function DashboardClient({
                       }}
                       className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-left cursor-pointer ${
                         selectedFolderId === folder.id
-                          ? "bg-[var(--surface-3)] text-foreground"
-                          : "text-[var(--muted-fg)] hover:bg-[var(--surface-2)] hover:text-foreground"
+                          ? "bg-(--surface-3) text-foreground"
+                          : "text-(--muted-fg) hover:bg-(--surface-2) hover:text-foreground"
                       }`}
                     >
                       <span
@@ -1122,7 +1122,7 @@ export function DashboardClient({
                         }}
                       />
                       <span className="flex-1 truncate">{folder.name}</span>
-                      <span className="font-mono-num text-[11px] text-[var(--subtle-fg)]">
+                      <span className="font-mono-num text-[11px] text-(--subtle-fg)">
                         {folderCounts[folder.id] || 0}
                       </span>
                     </button>
@@ -1134,14 +1134,14 @@ export function DashboardClient({
             {/* Bulk actions (shown only when 1+ items checked) */}
             {selectedIds.size > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pl-1">
-                <span className="text-[12px] font-medium text-[var(--primary)] px-2 py-1 rounded-[7px] bg-[var(--primary)]/12">
+                <span className="text-[12px] font-medium text-(--primary) px-2 py-1 rounded-[7px] bg-(--primary)/12">
                   Выбрано {selectedIds.size}
                 </span>
                 {activeTab === "active" ? (
                   <button
                     type="button"
                     onClick={() => bulkArchive(1)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-destructive/50 hover:text-destructive text-[12px] font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-(--surface-2) border border-(--border-subtle) hover:border-destructive/50 hover:text-destructive text-[12px] font-medium cursor-pointer"
                   >
                     <Archive className="size-3.5" />В архив
                   </button>
@@ -1149,7 +1149,7 @@ export function DashboardClient({
                   <button
                     type="button"
                     onClick={() => bulkArchive(null)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[12px] font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/50 text-[12px] font-medium cursor-pointer"
                   >
                     <Package className="size-3.5" />
                     Вернуть
@@ -1160,12 +1160,12 @@ export function DashboardClient({
                   <button
                     type="button"
                     onClick={() => setShowBulkFolderDropdown((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[12px] font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/50 text-[12px] font-medium cursor-pointer"
                   >
                     <FolderInput className="size-3.5" />В папку
                   </button>
                   {showBulkFolderDropdown && (
-                    <div className="absolute left-0 top-full mt-1.5 z-40 w-48 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]">
+                    <div className="absolute left-0 top-full mt-1.5 z-40 w-48 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[12px]">
                       {visibleFolders.map((folder) => (
                         <button
                           key={folder.id}
@@ -1174,7 +1174,7 @@ export function DashboardClient({
                             bulkMoveToFolder(folder.id);
                             setShowBulkFolderDropdown(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
                         >
                           <span
                             className="size-2 rounded-full"
@@ -1193,12 +1193,12 @@ export function DashboardClient({
                   <button
                     type="button"
                     onClick={() => setShowBulkSectionDropdown((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--surface-2)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/50 text-[12px] font-medium cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-(--surface-2) border border-(--border-subtle) hover:border-(--primary)/50 text-[12px] font-medium cursor-pointer"
                   >
                     <Tag className="size-3.5" />В секцию
                   </button>
                   {showBulkSectionDropdown && (
-                    <div className="absolute left-0 top-full mt-1.5 z-40 w-48 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[12px]">
+                    <div className="absolute left-0 top-full mt-1.5 z-40 w-48 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[12px]">
                       {PRODUCT_SECTIONS.map((sec) => (
                         <button
                           key={sec.key}
@@ -1207,7 +1207,7 @@ export function DashboardClient({
                             bulkMoveToSection(sec.key);
                             setShowBulkSectionDropdown(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-foreground text-left cursor-pointer"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-(--surface-2) text-foreground text-left cursor-pointer"
                         >
                           <SectionIcon
                             section={sec.key}
@@ -1217,14 +1217,14 @@ export function DashboardClient({
                           <span className="truncate">{sec.label}</span>
                         </button>
                       ))}
-                      <div className="my-1 border-t border-[var(--border-subtle)]" />
+                      <div className="my-1 border-t border-(--border-subtle)" />
                       <button
                         type="button"
                         onClick={() => {
                           bulkMoveToSection(null);
                           setShowBulkSectionDropdown(false);
                         }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--surface-2)] text-[var(--muted-fg)] text-left cursor-pointer"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] hover:bg-(--surface-2) text-(--muted-fg) text-left cursor-pointer"
                       >
                         <X className="size-3.5 shrink-0" />
                         <span className="truncate">Сбросить (авто)</span>
@@ -1236,14 +1236,14 @@ export function DashboardClient({
                 <button
                   type="button"
                   onClick={selectAll}
-                  className="px-2 py-1.5 rounded-[8px] text-[12px] text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                  className="px-2 py-1.5 rounded-[8px] text-[12px] text-(--muted-fg) hover:text-foreground cursor-pointer"
                 >
                   Все
                 </button>
                 <button
                   type="button"
                   onClick={clearSelection}
-                  className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                  className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground cursor-pointer"
                   title="Снять выделение"
                 >
                   <X className="size-3.5" />
@@ -1258,28 +1258,28 @@ export function DashboardClient({
               <button
                 type="button"
                 onClick={() => setSortMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-2 px-3 py-[7px] rounded-[9px] bg-[var(--surface)] border border-[var(--border-subtle)] hover:border-[var(--primary)]/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.75 rounded-[9px] bg-(--surface) border border-(--border-subtle) hover:border-(--primary)/40 text-[13px] font-medium text-foreground transition-colors cursor-pointer"
               >
                 {sortBy === "default" ? (
-                  <ArrowUpDown className="size-3.5 text-[var(--muted-fg)]" />
+                  <ArrowUpDown className="size-3.5 text-(--muted-fg)" />
                 ) : sortDirection === "desc" ? (
-                  <ArrowDown className="size-3.5 text-[var(--primary)]" />
+                  <ArrowDown className="size-3.5 text-(--primary)" />
                 ) : (
-                  <ArrowUp className="size-3.5 text-[var(--primary)]" />
+                  <ArrowUp className="size-3.5 text-(--primary)" />
                 )}
                 <span>{activeSortLabel}</span>
-                <ChevronDown className="size-3.5 text-[var(--muted-fg)]" />
+                <ChevronDown className="size-3.5 text-(--muted-fg)" />
               </button>
 
               {sortMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1 text-[13px]">
+                <div className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-sm border border-(--border-subtle) bg-(--surface) shadow-xl p-1 text-[13px]">
                   <button
                     type="button"
                     onClick={() => handleSortSelect("default")}
                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-left cursor-pointer ${
                       sortBy === "default"
-                        ? "bg-[var(--surface-3)] text-foreground"
-                        : "text-[var(--muted-fg)] hover:bg-[var(--surface-2)] hover:text-foreground"
+                        ? "bg-(--surface-3) text-foreground"
+                        : "text-(--muted-fg) hover:bg-(--surface-2) hover:text-foreground"
                     }`}
                   >
                     <span>По умолчанию</span>
@@ -1295,17 +1295,17 @@ export function DashboardClient({
                         onClick={() => handleSortSelect(item.key)}
                         className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] text-left cursor-pointer ${
                           isActive
-                            ? "bg-[var(--surface-3)] text-foreground"
-                            : "text-[var(--muted-fg)] hover:bg-[var(--surface-2)] hover:text-foreground"
+                            ? "bg-(--surface-3) text-foreground"
+                            : "text-(--muted-fg) hover:bg-(--surface-2) hover:text-foreground"
                         }`}
                       >
                         <Icon className="size-3.5 shrink-0" />
                         <span className="flex-1 truncate">{item.label}</span>
                         {isActive &&
                           (sortDirection === "desc" ? (
-                            <ArrowDown className="size-3.5 text-[var(--primary)]" />
+                            <ArrowDown className="size-3.5 text-(--primary)" />
                           ) : (
-                            <ArrowUp className="size-3.5 text-[var(--primary)]" />
+                            <ArrowUp className="size-3.5 text-(--primary)" />
                           ))}
                       </button>
                     );
@@ -1315,18 +1315,18 @@ export function DashboardClient({
             </div>
 
             {/* Grid / List toggle */}
-            <div className="inline-flex items-center rounded-[9px] bg-[var(--surface)] border border-[var(--border-subtle)] p-1 gap-0.5">
+            <div className="inline-flex items-center rounded-[9px] bg-(--surface) border border-(--border-subtle) p-1 gap-0.5">
               <button
                 type="button"
                 onClick={() => toggleViewMode("grid")}
                 title="Сетка"
                 className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-[var(--surface-3)] text-foreground"
-                    : "text-[var(--muted-fg)] hover:text-foreground"
+                    ? "bg-(--surface-3) text-foreground"
+                    : "text-(--muted-fg) hover:text-foreground"
                 }`}
               >
-                <LayoutGrid className="size-[15px]" />
+                <LayoutGrid className="size-3.75" />
               </button>
               <button
                 type="button"
@@ -1334,11 +1334,11 @@ export function DashboardClient({
                 title="Список"
                 className={`p-1.5 rounded-[6px] transition-colors cursor-pointer ${
                   viewMode === "list"
-                    ? "bg-[var(--surface-3)] text-foreground"
-                    : "text-[var(--muted-fg)] hover:text-foreground"
+                    ? "bg-(--surface-3) text-foreground"
+                    : "text-(--muted-fg) hover:text-foreground"
                 }`}
               >
-                <List className="size-[15px]" />
+                <List className="size-3.75" />
               </button>
             </div>
           </div>
@@ -1356,14 +1356,14 @@ export function DashboardClient({
               );
               return (
                 <section key={group.key} className="space-y-3">
-                  <div className="flex items-center justify-between gap-3 pb-2 border-b border-[var(--border-subtle)]">
+                  <div className="flex items-center justify-between gap-3 pb-2 border-b border-(--border-subtle)">
                     <button
                       type="button"
                       onClick={() => toggleSectionCollapsed(group.key)}
                       className="flex items-center gap-2.5 text-left group cursor-pointer"
                     >
                       <span
-                        className="size-7 rounded-[8px] flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--surface)]"
+                        className="size-7 rounded-[8px] flex items-center justify-center border border-(--border-subtle) bg-(--surface)"
                       >
                         <SectionIcon
                           section={group.sectionKey}
@@ -1371,20 +1371,20 @@ export function DashboardClient({
                           style={{ color: group.color }}
                         />
                       </span>
-                      <h2 className="text-[16px] font-semibold text-foreground group-hover:text-[var(--primary)] transition-colors">
+                      <h2 className="text-[16px] font-semibold text-foreground group-hover:text-(--primary) transition-colors">
                         {group.label}
                       </h2>
-                      <span className="font-mono-num text-[12px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--muted-fg)]">
+                      <span className="font-mono-num text-[12px] px-2 py-0.5 rounded-full bg-(--surface-2) text-(--muted-fg)">
                         {group.products.length}
                       </span>
                       {isCollapsed ? (
-                        <ChevronRight className="size-4 text-[var(--subtle-fg)]" />
+                        <ChevronRight className="size-4 text-(--subtle-fg)" />
                       ) : (
-                        <ChevronDown className="size-4 text-[var(--subtle-fg)]" />
+                        <ChevronDown className="size-4 text-(--subtle-fg)" />
                       )}
                     </button>
 
-                    <div className="flex items-center gap-3 text-[12px] text-[var(--muted-fg)]">
+                    <div className="flex items-center gap-3 text-[12px] text-(--muted-fg)">
                       <span className="hidden sm:inline font-mono-num">
                         Остаток: {totalStock} шт.
                       </span>
@@ -1392,7 +1392,7 @@ export function DashboardClient({
                         <button
                           type="button"
                           onClick={() => updateSection(group.sectionKey)}
-                          className="text-[12px] text-[var(--primary)] hover:underline cursor-pointer"
+                          className="text-[12px] text-(--primary) hover:underline cursor-pointer"
                         >
                           Открыть секцию
                         </button>
@@ -1479,12 +1479,12 @@ export function DashboardClient({
           }}
         >
           <div
-            className="w-full max-w-md rounded-[14px] border border-[var(--border-subtle)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+            className="w-full max-w-md rounded-lg border border-(--border-subtle) bg-(--surface) shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
               <h2 className="text-[15px] font-semibold flex items-center gap-2 text-foreground">
-                <Copy className="size-4 text-[var(--primary)]" />
+                <Copy className="size-4 text-(--primary)" />
                 Копировать товар
               </h2>
               <button
@@ -1493,7 +1493,7 @@ export function DashboardClient({
                   setIsCopyModalOpen(false);
                   setProductToCopy(null);
                 }}
-                className="p-1.5 rounded-[8px] text-[var(--muted-fg)] hover:text-foreground hover:bg-[var(--surface-2)] cursor-pointer"
+                className="p-1.5 rounded-[8px] text-(--muted-fg) hover:text-foreground hover:bg-(--surface-2) cursor-pointer"
               >
                 <X className="size-4" />
               </button>
@@ -1501,12 +1501,12 @@ export function DashboardClient({
 
             <div className="p-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[12px] font-medium text-[var(--muted-fg)]">
+                <label className="text-[12px] font-medium text-(--muted-fg)">
                   Название копии
                 </label>
                 <input
                   type="text"
-                  className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-foreground focus:outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-[13px] text-foreground focus:outline-none focus:border-(--primary)"
                   value={copyName}
                   onChange={(e) => setCopyName(e.target.value)}
                   placeholder="Введите название…"
@@ -1514,11 +1514,11 @@ export function DashboardClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[12px] font-medium text-[var(--muted-fg)]">
+                <label className="text-[12px] font-medium text-(--muted-fg)">
                   Папка назначения
                 </label>
                 <select
-                  className="w-full rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-foreground focus:outline-none focus:border-[var(--primary)]"
+                  className="w-full rounded-[9px] border border-(--border-subtle) bg-(--surface-2) px-3 py-2 text-[13px] text-foreground focus:outline-none focus:border-(--primary)"
                   value={selectedFolderIdForCopy}
                   onChange={(e) => setSelectedFolderIdForCopy(e.target.value)}
                 >
@@ -1532,7 +1532,7 @@ export function DashboardClient({
               </div>
             </div>
 
-            <div className="px-5 py-3.5 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2 bg-[var(--surface-2)]">
+            <div className="px-5 py-3.5 border-t border-(--border-subtle) flex items-center justify-end gap-2 bg-(--surface-2)">
               <button
                 type="button"
                 onClick={() => {
@@ -1540,7 +1540,7 @@ export function DashboardClient({
                   setProductToCopy(null);
                 }}
                 disabled={isSubmittingCopy}
-                className="px-3.5 py-2 rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface)] text-[13px] font-medium text-[var(--muted-fg)] hover:text-foreground cursor-pointer"
+                className="px-3.5 py-2 rounded-[9px] border border-(--border-subtle) bg-(--surface) text-[13px] font-medium text-(--muted-fg) hover:text-foreground cursor-pointer"
               >
                 Отмена
               </button>
@@ -1548,7 +1548,7 @@ export function DashboardClient({
                 type="button"
                 onClick={handleConfirmCopy}
                 disabled={isSubmittingCopy}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-[var(--primary)] text-[var(--primary-foreground)] text-[13px] font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[9px] bg-(--primary) text-(--primary-foreground) text-[13px] font-semibold hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
                 {isSubmittingCopy && <Loader2 className="size-3.5 animate-spin" />}
                 Создать копию
