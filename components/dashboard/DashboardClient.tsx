@@ -89,7 +89,7 @@ export function DashboardClient({
         ? UNCATEGORIZED_SECTION_KEY
         : normalizeSection(initialSection),
   );
-  const [groupBySection, setGroupBySection] = useState<boolean>(true);
+  const [groupBySection, setGroupBySection] = useState<boolean>(false);
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(
     () => new Set(),
   );
@@ -138,8 +138,8 @@ export function DashboardClient({
     const savedGroupBySection = localStorage.getItem(
       "dashboard_group_by_section",
     );
-    if (savedGroupBySection === "false") {
-      setGroupBySection(false);
+    if (savedGroupBySection === "true") {
+      setGroupBySection(true);
     }
     const params = new URLSearchParams(window.location.search);
     if (params.get("view") === "products") {
